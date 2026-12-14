@@ -15,6 +15,11 @@ This skill provides programmatic access to the Zoho Analytics Operations, enabli
 - SQL-based query tables
 - Relationships and formulas
 - Charts, pivots, dashboards, and metadata
+- Machine learning (AutoML) models, deployments and predictions
+- Workspace backup and restore
+- Variables, slideshows and favorites
+- Sharing views and viewing permissions
+- Linked workspaces (push a primary workspace's views to secondary workspaces)
 
 
 ## How This Skill Interacts with Zoho Analytics
@@ -60,7 +65,8 @@ Workspace APIs are used when you need to:
 - Create, copy, rename, or delete workspaces
 - Fetch workspace-level metadata
 - list views/objects in the workspace
-
+- List deleted views in the trash and restore one
+- Find which views, custom formulas or aggregate formulas depend on a view or column, before changing or deleting it
 
 Different types of Views/Objects in a workspace are:
 - Tables (Ordinary Tables)
@@ -84,6 +90,18 @@ If you need to:
 - Delete an empty folder
 
 Refer to [Folder Management](./references/folder_management.md) for all available folder operations.
+
+### Tags
+
+Tags are coloured labels defined per workspace and attached to views (tables, reports, dashboards) to group and find them.
+
+If you need to:
+- Create, rename, recolour, delete or list tags
+- Tag or untag one or many views (add/remove several tags and views in one call)
+- Find the views that carry a tag, or the tags of a view
+
+Refer to [Tags](./references/tags.md) which will guide you to the appropriate detailed reference.
+
 
 ### Data Modelling
 
@@ -113,6 +131,92 @@ If you need to perform any of the following:
 
 Refer to [Data Management](./references/data_management.md) for the appropriate operation.
 
+
+### Machine Learning (AutoML)
+
+AutoML trains regression, classification and clustering models on a table, and can predict single rows or score whole tables into an output table.
+
+If you need to:
+- Train a model to predict a column (a number or a category) or to cluster rows
+- Compare trained models, or find a model's ID and training status
+- Get a prediction for given input values ("what if")
+- Deploy a model so it writes predictions to a table on a schedule, or run that deployment now
+- Delete a model or a deployment
+
+Refer to [Machine Learning (AutoML)](./references/automl.md) which will guide you to the appropriate detailed reference.
+
+
+### Data Sources
+
+Data sources are the external sources (databases, cloud services, files, web/cloud drives) that tables in a workspace were imported from.
+
+If you need to:
+- List a workspace's data sources, their sync status, schedule and imported tables
+- Sync a data source, or re-fetch just one table from its source
+- Update the connection details (host, credentials) of a database / cloud data source
+- Check the result of the last import into a table (status, row counts, errors)
+
+Refer to [Data Sources](./references/data_sources.md) for the appropriate operation.
+
+
+### Backup and Restore
+
+A backup is a snapshot of a workspace (structure only, or structure and data). A restore puts a backup back over the workspace.
+
+If you need to:
+- List a workspace's backups and its automatic backup schedule
+- Take a backup now and check when it finishes
+- Download a backup file
+- Roll a workspace back to a backup (this overwrites the workspace; always confirm with the user first)
+
+Refer to [Workspace Backup and Restore](./references/backup_restore.md) which will guide you to the appropriate detailed reference.
+
+
+### Linked Workspaces
+
+Linked workspaces connect a primary workspace to secondary workspaces so the primary workspace's modelling changes (new and updated views) can be pushed to them, which suits rolling out one template workspace to many.
+
+If you need to:
+- Check whether workspaces can be linked, link them, or unlink them
+- See which workspaces are primary or secondary and when they last synced
+- Preview pending changes and push them from the primary workspace to secondary workspaces
+
+Refer to [Linked Workspaces](./references/linked_workspaces.md) which will guide you to the appropriate detailed reference.
+
+
+### Data Alerts
+
+Data alerts monitor a report on a schedule, check conditions (rules) against the latest data and notify people (email, in-app, Slack, Microsoft Teams, webhook) when the conditions are met.
+
+If you need to:
+- Be notified when a metric crosses a threshold or changes (e.g. sales below target, a queue spike)
+- Create, update, pause/enable or delete alerts on a report
+- Run an alert immediately, or see whether it triggered, did not trigger or errored
+
+Refer to [Data Alerts](./references/data_alerts.md) which will guide you to the appropriate detailed reference.
+
+
+### Sharing and Permissions
+
+If you need to share views with users or groups, change or revoke that access, see who a view is shared with, or check your own permissions on a view (sharing grants real access and can email people: confirm first), refer to [Sharing and Permissions](./references/sharing.md).
+
+To look up who can be shared with (organization or workspace users, workspace groups, custom roles), refer to [Users, Groups and Roles](./references/users_and_groups.md).
+
+### Variables
+
+Variables are workspace placeholders whose value differs per user (e.g. each manager sees their own region), used in share filters, aggregate formulas and user filters.
+
+If you need to create, update, list, inspect or delete a variable, or want to know how `${Variable}` and the system variables work, refer to [Variables](./references/variables.md) which will guide you to the appropriate detailed reference.
+
+### Slideshows
+
+A slideshow presents several views one after another and has a URL for presenting or embedding it.
+
+If you need to create, update, delete or list slideshows, see a slideshow's views, or get its URL, refer to [Slideshows](./references/slideshows.md).
+
+### Favorites
+
+If you need to mark a view or a workspace as a favorite, or remove it from favorites, refer to [Favorites](./references/favorites.md).
 
 ### Reports and Dashboards
 

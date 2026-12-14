@@ -101,7 +101,7 @@ return await tools.searchViews({
 
 ## 4. Delete a View
 
-Deletes a view (table, report, dashboard, or any other object) from a workspace. This operation is irreversible - confirm you have the correct `viewId` before calling it.
+Deletes a view (table, report, dashboard, or any other object) from a workspace. Confirm you have the correct `viewId` before calling it. Deleted views can be listed and restored through the trash (see section 6).
 
 Arguments:
 - workspaceId (required): The ID of the workspace that contains the view to delete.
@@ -128,3 +128,102 @@ return await tools.deleteView({
 ```
 
 
+## 5. Find Dependents of a View or Column
+
+Finds what depends on a view or on a column, so you can judge the impact of changing or deleting it. **Run it before `deleteView`, before deleting a column (`deleteColumn` with `deleteDependentViews`, which also deletes the dependents), and before editing a table or query table that other objects are built on.** Read-only.
+
+Arguments:
+- `workspaceId` (required): The workspace that contains the object.
+- `objectType` (required): `"view"` or `"column"`.
+- `objectId` (required): The view id (for `"view"`) or the column id (for `"column"`). Use `searchViews` / `getViewDetails` to find them.
+- `viewId` (required when `objectType` is `"column"`): The id of the view that owns the column. Column ids are scoped to a view, so the lookup cannot work without it. Ignored for `"view"`.
+
+Important Notes:
+- For a **view**, the API returns dependent **views only**: `customFormulas` and `aggregateFormulas` are always empty, which does not mean no formulas use the view.
+- For a **column**, you get dependent views, custom formula columns and aggregate formulas.
+- The docs do not say whether dependents are direct only or also indirect, or whether results are limited. The two lookups write the view type differently (`"Query Table"` for views, `"QueryTable"` for columns); the value is returned as the API sends it.
+
+**Returns (`data`):** `{ objectType, objectId, views: { viewId, viewName, viewTypeId, viewType }[], customFormulas: { columnId, columnName }[], aggregateFormulas: { formulaId, formulaName, parentViewName, parentViewId }[], count }`.
+
+```js
+return await tools.getDependents({
+    "workspaceId": "<workspace_id>",
+    "objectType": "view",
+    "objectId": "<view_id>"
+})
+```
+
+```js
+return await tools.getDependents({
+    "workspaceId": "<workspace_id>",
+    "objectType": "column",
+    "objectId": "<column_id>",
+    "viewId": "<id_of_the_view_that_owns_the_column>"
+})
+```
+
+Example — what uses the `Region` column of a table:
+
+```js
+return await tools.getDependents({
+    "workspaceId": "1767024000008793001",
+    "objectType": "column",
+    "objectId": "1767024000009066002",
+    "viewId": "1767024000008793002"
+})
+```
+
+Sample `data`:
+```json
+{
+    "objectType": "column",
+    "objectId": "1767024000009066002",
+    "views": [{ "viewId": "1767024000009120004", "viewName": "Go_QT", "viewTypeId": 6, "viewType": "QueryTable", "reportType": "QueryTable" }],
+    "customFormulas": [{ "columnId": "1767024000009066006", "columnName": "C1" }],
+    "aggregateFormulas": [{ "formulaId": "1767024000009137005", "formulaName": "F2", "parentViewName": "CS_1", "parentViewId": "1767024000008793002" }],
+    "count": 3
+}
+```
+
+Example — check before deleting a view:
+
+```js
+const { data } = await tools.getDependents({ workspaceId: "123456789", objectType: "view", objectId: "987654321" });
+if (data.count > 0) return { blocked: "Other views depend on it. Confirm with the user.", dependents: data.views };
+return await tools.deleteView({ workspaceId: "123456789", viewId: "987654321" });
+```
+
+
+## 6. Trash: List and Restore Deleted Views
+
+Views removed with `deleteView` can be listed with `getTrashViews` and brought back with `restoreTrashView`. The documentation does not say whether every delete goes to the trash, how long a view stays there, or who can see it, so treat the trash as a safety net, not a guarantee.
+
+### 6.1 List the trash (`getTrashViews`)
+
+Read-only. Arguments: `workspaceId` (required), `orgId` (optional).
+
+**Returns (`data`):** `{ "views": [{ "viewId", "viewName", "viewType", "deletedTime", "deletedBy" }], "count": number }`. `deletedTime` is a string exactly as the API sends it (the sample looks like epoch milliseconds; the unit is not documented). `deletedBy` is an email address. The documented sample shows tables only.
+
+```js
+return await tools.getTrashViews({ workspaceId: "123456789" });
+```
+
+### 6.2 Restore a view (`restoreTrashView`)
+
+Puts a deleted view back in the workspace. **This changes the workspace: confirm the view with the user first.** One view per call.
+
+Arguments:
+- workspaceId (required): The ID of the workspace.
+- viewId (required): The `viewId` from `getTrashViews`.
+- withDependents (optional, default false): Also restore the view's dependent views. The documentation does not define "dependent views", and `true` has not been confirmed against the live API.
+- orgId (optional): Defaults to the configured `ORGID`.
+
+**Returns (`data`):** `null`. Not documented: name conflicts, where the view lands (folder, sharing, permissions), partial failure with dependents, and whether the restore is finished when the call returns, so check the result afterwards.
+
+```js
+const trash = await tools.getTrashViews({ workspaceId: "123456789" });
+const view = trash.data.views.find(v => v.viewName === "SalesTable");
+if (!view) return { notFound: "SalesTable is not in the trash" };
+await tools.restoreTrashView({ workspaceId: "123456789", viewId: view.viewId });
+return await tools.getViewDetails({ workspaceId: "123456789", viewId: view.viewId });
+```

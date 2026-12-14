@@ -862,6 +862,32 @@ class OrgAPI
         return result.analysis;
     }
 
+    /**
+     * Returns the linked workspaces (primary workspaces with their secondary workspaces) of the organization.
+     * @method getLinkedWorkspaces
+     * @returns {Array} Linked workspace list, one item per primary (master) workspace.
+     * @throws {Error} If the request failed due to some error.
+     */
+    async getLinkedWorkspaces()
+    {
+        var uriPath = "/restapi/v2/linkedworkspaces";
+        var result = await this.ac.handleV2Request(uriPath, "GET", null, this.header);
+        return result.linkedWorkspaces;
+    }
+
+    /**
+     * Returns the custom roles of the organization with their access type and permissions.
+     * @method getCustomRoles
+     * @returns {Array} Custom role list.
+     * @throws {Error} If the request failed due to some error.
+     */
+    async getCustomRoles()
+    {
+        var uriPath = "/restapi/v2/orgs/roles";
+        var result = await this.ac.handleV2Request(uriPath, "GET", null, this.header);
+        return result.roles;
+    }
+
 }
 
 class WorkspaceAPI
@@ -1134,6 +1160,112 @@ class WorkspaceAPI
         config.viewIds = viewIds;
         var result = await this.ac.handleV2Request(uriPath, "GET", config, this.header);
         return result.sharedDetails;
+    }
+
+    /**
+     * Returns the list of all tags in the specified workspace.
+     * @method getTags
+     * @returns {JSONArray} Tag list.
+     * @throws {Error} If the request failed due to some error.
+     */
+    async getTags()
+    {
+        var uriPath = this.uriPath + "/tags";
+        var result = await this.ac.handleV2Request(uriPath, "GET", null, this.header);
+        return result.tags;
+    }
+
+    /**
+     * Create a tag in the specified workspace.
+     * @method createTag
+     * @param {String} name - Name of the tag (1 to 100 characters, unique in the workspace).
+     * @param {String} colorCode - Color of the tag as a 6-digit hex code, e.g. #FF0000.
+     * @param {Object} config={} - Contains any additional control attributes.
+     * @returns {String} Created tag id.
+     * @throws {Error} If the request failed due to some error.
+     */
+    async createTag(name, colorCode, config={})
+    {
+        var uriPath = this.uriPath + "/tags";
+        config.name = name;
+        config.colorCode = colorCode;
+        var result = await this.ac.handleV2Request(uriPath, "POST", config, this.header);
+        return result.tagId;
+    }
+
+    /**
+     * Update the name and / or color of a tag. At least one of them must be supplied.
+     * @method updateTag
+     * @param {String} tagId - Id of the tag.
+     * @param {Object} config={} - Contains name and / or colorCode.
+     * @throws {Error} If the request failed due to some error.
+     */
+    async updateTag(tagId, config={})
+    {
+        var uriPath = this.uriPath + "/tags/" + tagId;
+        await this.ac.handleV2Request(uriPath, "PUT", config, this.header);
+    }
+
+    /**
+     * Permanently delete a tag. Its view associations are removed as well.
+     * @method deleteTag
+     * @param {String} tagId - Id of the tag.
+     * @throws {Error} If the request failed due to some error.
+     */
+    async deleteTag(tagId)
+    {
+        var uriPath = this.uriPath + "/tags/" + tagId;
+        await this.ac.handleV2Request(uriPath, "DELETE", null, this.header);
+    }
+
+    /**
+     * Returns the views that are tagged with the specified tag.
+     * @method getTaggedViews
+     * @param {String} tagId - Id of the tag.
+     * @param {Object} config={} - Contains limit and / or offset.
+     * @returns {JSONArray} View list.
+     * @throws {Error} If the request failed due to some error.
+     */
+    async getTaggedViews(tagId, config={})
+    {
+        var uriPath = this.uriPath + "/tags/" + tagId + "/views";
+        var result = await this.ac.handleV2Request(uriPath, "GET", config, this.header);
+        return result.views;
+    }
+
+    /**
+     * Associate the specified tag with one or more views.
+     * @method addTagToViews
+     * @param {String} tagId - Id of the tag.
+     * @param {JSONArray} viewIds - View ids (1 to 1000).
+     * @param {Object} config={} - Contains any additional control attributes.
+     * @throws {Error} If the request failed due to some error.
+     */
+    async addTagToViews(tagId, viewIds, config={})
+    {
+        var uriPath = this.uriPath + "/tags/" + tagId + "/views";
+        config.viewIds = viewIds;
+        await this.ac.handleV2Request(uriPath, "POST", config, this.header);
+    }
+
+    /**
+     * Remove the specified tag from the given views, or from every view that has it.
+     * @method removeTagFromViews
+     * @param {String} tagId - Id of the tag.
+     * @param {JSONArray} viewIds - View ids (1 to 1000). Ignored when dissociateAll is true; may be null then.
+     * @param {Boolean} dissociateAll=false - Remove the tag from every view that has it.
+     * @param {Object} config={} - Contains any additional control attributes.
+     * @throws {Error} If the request failed due to some error.
+     */
+    async removeTagFromViews(tagId, viewIds, dissociateAll=false, config={})
+    {
+        var uriPath = this.uriPath + "/tags/" + tagId + "/views";
+        if (dissociateAll) {
+            config.dissociateAll = true;
+        } else {
+            config.viewIds = viewIds;
+        }
+        await this.ac.handleV2Request(uriPath, "DELETE", config, this.header);
     }
 
     /**
@@ -1801,6 +1933,82 @@ class WorkspaceAPI
     }
 
     /**
+     * Returns the full configuration of the specified data alert.
+     * @method getAlertConfiguration
+     * @param {String} alertId - Id of the alert.
+     * @returns {Object} Alert configuration.
+     * @throws {Error} If the request failed due to some error.
+     */
+    async getAlertConfiguration(alertId) {
+        var uriPath = this.uriPath + "/alerts/" + alertId;
+        var result = await this.ac.handleV2Request(uriPath, "GET", null, this.header);
+        return result;
+    }
+
+    /**
+     * Replace the configuration of the specified data alert.
+     * @method updateAlert
+     * @param {String} alertId - Id of the alert.
+     * @param {Object} config - Complete alert configuration.
+     * @throws {Error} If the request failed due to some error.
+     */
+    async updateAlert(alertId, config) {
+        var uriPath = this.uriPath + "/alerts/" + alertId;
+        await this.ac.handleV2Request(uriPath, "PUT", config, this.header);
+    }
+
+    /**
+     * Enable or pause one or more data alerts.
+     * @method changeAlertStatus
+     * @param {Array} alertIds - Ids of the alerts.
+     * @param {Boolean} enabled - true to enable, false to pause.
+     * @throws {Error} If the request failed due to some error.
+     */
+    async changeAlertStatus(alertIds, enabled) {
+        var uriPath = this.uriPath + "/alerts/status";
+        var config = { alertIds: alertIds, enabled: enabled };
+        await this.ac.handleV2Request(uriPath, "PUT", config, this.header);
+    }
+
+    /**
+     * Run the specified data alert immediately.
+     * @method runAlert
+     * @param {String} alertId - Id of the alert.
+     * @param {Object} config={} - Contains any additional control attributes.
+     * @throws {Error} If the request failed due to some error.
+     */
+    async runAlert(alertId, config={}) {
+        var uriPath = this.uriPath + "/alerts/" + alertId + "/execute";
+        await this.ac.handleV2Request(uriPath, "POST", config, this.header);
+    }
+
+    /**
+     * Returns the run history (events) of the specified data alert.
+     * @method getAlertEvents
+     * @param {String} alertId - Id of the alert.
+     * @param {Object} config={} - Filters (fromDate, toDate, status, pageNo, recordsPerPage).
+     * @returns {Object} Alert events and page details.
+     * @throws {Error} If the request failed due to some error.
+     */
+    async getAlertEvents(alertId, config={}) {
+        var uriPath = this.uriPath + "/alerts/" + alertId + "/events";
+        var result = await this.ac.handleV2Request(uriPath, "GET", config, this.header);
+        return result;
+    }
+
+    /**
+     * Delete the specified data alerts.
+     * @method deleteAlerts
+     * @param {Array} alertIds - Ids of the alerts to delete.
+     * @throws {Error} If the request failed due to some error.
+     */
+    async deleteAlerts(alertIds) {
+        var uriPath = this.uriPath + "/alerts";
+        var config = { alertIds: alertIds };
+        await this.ac.handleV2Request(uriPath, "DELETE", config, this.header);
+    }
+
+    /**
      * Returns list of all aggregate formulas for the specified workspace.
      * @method getAggregateFormulas
      * @param {Object} config={} - Contains any additional control attributes.
@@ -2131,6 +2339,193 @@ class WorkspaceAPI
         return result;
     }
 
+    /**
+     * Returns the backup schedule and the list of backups of the workspace.
+     * @method getBackups
+     * @returns {Object} Backup summary (backupEnabled, scheduleInfo, backups, ...).
+     * @throws {Error} If the request failed due to some error.
+     */
+    async getBackups()
+    {
+        var uriPath = this.uriPath + "/backups";
+        var result = await this.ac.handleV2Request(uriPath, "GET", null, this.header);
+        return result;
+    }
+
+    /**
+     * Initiate an on-demand backup of the workspace. It runs in the background.
+     * @method initiateBackup
+     * @param {Object} config={} - Contains backupMode (STRUCTURE_AND_DATA / STRUCTURE).
+     * @returns {Object} Backup details (backupId, backupMode, status).
+     * @throws {Error} If the request failed due to some error.
+     */
+    async initiateBackup(config={})
+    {
+        var uriPath = this.uriPath + "/backups";
+        var result = await this.ac.handleV2Request(uriPath, "POST", config, this.header);
+        return result;
+    }
+
+    /**
+     * Returns the status of a workspace backup.
+     * @method getBackupStatus
+     * @param {String} backupId - Id of the backup.
+     * @returns {Object} Backup status (backupId, status, backupMode).
+     * @throws {Error} If the request failed due to some error.
+     */
+    async getBackupStatus(backupId)
+    {
+        var uriPath = this.uriPath + "/backups/" + backupId + "/status";
+        var result = await this.ac.handleV2Request(uriPath, "GET", null, this.header);
+        return result;
+    }
+
+    /**
+     * Download a workspace backup to a local file.
+     * @method downloadBackup
+     * @param {String} backupId - Id of the backup.
+     * @param {String} filePath - Path of the file the backup is written to.
+     * @throws {Error} If the request failed due to some error.
+     */
+    async downloadBackup(backupId, filePath)
+    {
+        var uriPath = this.uriPath + "/backups/" + backupId + "/download";
+        await this.ac.handleExportRequest(
+            uriPath,
+            null,
+            this.header,
+            { filePath: filePath }
+        );
+    }
+
+    /**
+     * Restore a workspace backup. Overwrites the workspace's current structure (and data for STRUCTURE_AND_DATA). Runs in the background.
+     * @method restoreBackup
+     * @param {String} backupId - Id of the backup.
+     * @param {Object} config={} - Contains confirmRestore (must be true) and optionally restoreMode.
+     * @returns {Object} Restore details (restoreId, backupMode, status).
+     * @throws {Error} If the request failed due to some error.
+     */
+    async restoreBackup(backupId, config={})
+    {
+        var uriPath = this.uriPath + "/backups/" + backupId + "/restore";
+        var result = await this.ac.handleV2Request(uriPath, "POST", config, this.header);
+        return result;
+    }
+
+    /**
+     * Returns the status of a workspace restore.
+     * @method getRestoreStatus
+     * @param {String} restoreId - Restore reference id returned by restoreBackup.
+     * @returns {Object} Restore status (restoreId, status, backupMode).
+     * @throws {Error} If the request failed due to some error.
+     */
+    async getRestoreStatus(restoreId)
+    {
+        var uriPath = this.uriPath + "/restores/" + restoreId + "/status";
+        var result = await this.ac.handleV2Request(uriPath, "GET", null, this.header);
+        return result;
+    }
+
+    /**
+     * Checks whether the given workspaces can be linked as secondary (client) workspaces of this primary (master) workspace.
+     * @method getLinkingCompatibility
+     * @param {JSONArray} clients - Objects of { orgId, workspaceIds }.
+     * @param {Object} config={} - Contains any additional control attributes.
+     * @returns {Object} Compatibility result per client organization and workspace.
+     * @throws {Error} If the request failed due to some error.
+     */
+    async getLinkingCompatibility(clients, config={})
+    {
+        var uriPath = this.uriPath + "/linkedworkspaces/compatibility";
+        config.clients = clients;
+        var result = await this.ac.handleV2Request(uriPath, "GET", config, this.header);
+        return result;
+    }
+
+    /**
+     * Link the given workspaces as secondary (client) workspaces of this primary (master) workspace.
+     * @method linkWorkspaces
+     * @param {JSONArray} clients - Objects of { orgId, workspaceIds }.
+     * @param {Object} config={} - Contains any additional control attributes.
+     * @throws {Error} If the request failed due to some error.
+     */
+    async linkWorkspaces(clients, config={})
+    {
+        var uriPath = this.uriPath + "/linkedworkspaces";
+        config.clients = clients;
+        await this.ac.handleV2Request(uriPath, "POST", config, this.header);
+    }
+
+    /**
+     * Returns the secondary (client) workspaces linked to this primary (master) workspace.
+     * @method getLinkedWorkspaces
+     * @returns {Object} Linked workspace details ({ master, clients }).
+     * @throws {Error} If the request failed due to some error.
+     */
+    async getLinkedWorkspaces()
+    {
+        var uriPath = this.uriPath + "/linkedworkspaces";
+        var result = await this.ac.handleV2Request(uriPath, "GET", null, this.header);
+        return result.linkedWorkspaces;
+    }
+
+    /**
+     * Sync (push) the design of this primary workspace to its linked secondary workspaces.
+     * @method syncLinkedWorkspaces
+     * @param {String} scope - ALL / SELECTED.
+     * @param {JSONArray} clients - Required for SELECTED: objects of { sandboxId, scope, masterViewIds }.
+     * @param {Object} config={} - Contains any additional control attributes.
+     * @throws {Error} If the request failed due to some error.
+     */
+    async syncLinkedWorkspaces(scope, clients, config={})
+    {
+        var uriPath = this.uriPath + "/linkedworkspaces/sync";
+        config.scope = scope;
+        if (clients !== undefined && clients !== null)
+        {
+            config.clients = clients;
+        }
+        await this.ac.handleV2Request(uriPath, "POST", config, this.header);
+    }
+
+    /**
+     * Returns the last sync result and the pending entities of the linked workspaces. Omit sandboxIds for all.
+     * @method getLinkedWorkspaceSyncDetails
+     * @param {JSONArray} sandboxIds - Optional. Link ids of the secondary workspaces.
+     * @param {Object} config={} - Contains any additional control attributes.
+     * @returns {Object} Sync details ({ workspaces }).
+     * @throws {Error} If the request failed due to some error.
+     */
+    async getLinkedWorkspaceSyncDetails(sandboxIds, config={})
+    {
+        var uriPath = this.uriPath + "/linkedworkspaces/sync";
+        if (sandboxIds !== undefined && sandboxIds !== null)
+        {
+            config.sandboxIds = sandboxIds;
+        }
+        var result = await this.ac.handleV2Request(uriPath, "GET", config, this.header);
+        return result;
+    }
+
+    /**
+     * Unlink secondary (client) workspaces from this primary (master) workspace.
+     * @method unlinkWorkspaces
+     * @param {String} scope - ALL / SELECTED.
+     * @param {JSONArray} sandboxIds - Required for SELECTED: link ids of the workspaces to unlink.
+     * @param {Object} config={} - Contains any additional control attributes.
+     * @throws {Error} If the request failed due to some error.
+     */
+    async unlinkWorkspaces(scope, sandboxIds, config={})
+    {
+        var uriPath = this.uriPath + "/linkedworkspaces";
+        config.scope = scope;
+        if (sandboxIds !== undefined && sandboxIds !== null)
+        {
+            config.sandboxIds = sandboxIds;
+        }
+        await this.ac.handleV2Request(uriPath, "DELETE", config, this.header);
+    }
 
 }
 
@@ -2226,6 +2621,52 @@ class ViewAPI
     }
 
     /**
+     * Returns the list of tags associated with the specified view.
+     * @method getTags
+     * @returns {JSONArray} Tag list.
+     * @throws {Error} If the request failed due to some error.
+     */
+    async getTags()
+    {
+        var uriPath = this.uriPath + "/tags";
+        var result = await this.ac.handleV2Request(uriPath, "GET", null, this.header);
+        return result.tags;
+    }
+
+    /**
+     * Associate one or more existing tags with the specified view.
+     * @method addTags
+     * @param {JSONArray} tagIds - Tag ids (1 to 1000).
+     * @param {Object} config={} - Contains any additional control attributes.
+     * @throws {Error} If the request failed due to some error.
+     */
+    async addTags(tagIds, config={})
+    {
+        var uriPath = this.uriPath + "/tags";
+        config.tagIds = tagIds;
+        await this.ac.handleV2Request(uriPath, "POST", config, this.header);
+    }
+
+    /**
+     * Remove the given tags from the specified view, or all of its tags.
+     * @method removeTags
+     * @param {JSONArray} tagIds - Tag ids (1 to 1000). Ignored when dissociateAll is true; may be null then.
+     * @param {Boolean} dissociateAll=false - Remove every tag from the view.
+     * @param {Object} config={} - Contains any additional control attributes.
+     * @throws {Error} If the request failed due to some error.
+     */
+    async removeTags(tagIds, dissociateAll=false, config={})
+    {
+        var uriPath = this.uriPath + "/tags";
+        if (dissociateAll) {
+            config.dissociateAll = true;
+        } else {
+            config.tagIds = tagIds;
+        }
+        await this.ac.handleV2Request(uriPath, "DELETE", config, this.header);
+    }
+
+    /**
      * Create reports for the specified table based on the reference table.
      * @method createSimilarViews
      * @param {String} refViewId - The ID of the reference view.
@@ -2259,7 +2700,7 @@ class ViewAPI
      */
     async getMyPermissions()
     {
-        var uriPath = this.uriPath +  "/share/userpermissions";
+        var uriPath = this.uriPath +  "/share/mypermissions";
         var result = await this.ac.handleV2Request(uriPath, "GET", null, this.header);
         return result.permissions;
     }
@@ -2782,6 +3223,43 @@ class ViewAPI
         }
 
         await this.ac.handleV2Request(uriPath, "PUT", config, this.header);
+    }
+
+    /**
+     * Create a data alert on the current view.
+     * @method createAlert
+     * @param {Object} config - Alert configuration (alertName, scheduleDetails, rules, channels, ...).
+     * @returns {String} Created alert id.
+     * @throws {Error} If the request failed due to some error.
+     */
+    async createAlert(config) {
+        var uriPath = this.uriPath + "/alerts";
+        var result = await this.ac.handleV2Request(uriPath, "POST", config, this.header);
+        return result.alertId;
+    }
+
+    /**
+     * Returns the data alerts configured on the current view.
+     * @method getAlerts
+     * @returns {JSONArray} Alert list.
+     * @throws {Error} If the request failed due to some error.
+     */
+    async getAlerts() {
+        var uriPath = this.uriPath + "/alerts";
+        var result = await this.ac.handleV2Request(uriPath, "GET", null, this.header);
+        return result.alerts;
+    }
+
+    /**
+     * Returns the columns, operators, rule types, thresholds and anomalies of the view that can be used in alert rules.
+     * @method getAlertMetadata
+     * @returns {Object} Alert metadata of the view.
+     * @throws {Error} If the request failed due to some error.
+     */
+    async getAlertMetadata() {
+        var uriPath = this.uriPath + "/alerts/metadata";
+        var result = await this.ac.handleV2Request(uriPath, "GET", null, this.header);
+        return result;
     }
 
 }
