@@ -19,7 +19,8 @@ window.SITE_NAV = [
   ]},
   { section: 'Local', items: [
     { title: 'Zoho Analytics Agent Plugin', children: [
-      { title: 'Overview & Setup', href: 'plugins.html' },
+      { title: 'Overview', href: 'plugins.html' },
+      { title: 'Setup', href: 'plugins-setup.html' },
       { title: 'Tools Reference', href: 'plugins-tools.html' },
       { title: 'Release Notes', href: 'plugins-release-notes.html' }
     ]}
