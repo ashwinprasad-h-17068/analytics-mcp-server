@@ -42,7 +42,39 @@
     <ul><li>…</li></ul>
   </article>
 -->
-<div class="empty-state"><strong>No release notes published yet</strong>Release downloads are available on the <a href="https://github.com/zoho/analytics-mcp-server/releases" target="_blank" rel="noopener">GitHub releases page</a>.</div>
+<article class="release">
+  <div class="release-head"><h3>December 15, 2026</h3></div>
+  <p>Added 71 MCP tools and skill references for tags, AutoML, backups, linked workspaces, alerts and more.</p>
+  <h4>New tools</h4>
+  <ul>
+    <li><strong>Tags (8)</strong>: create, update, delete and list tags, list tagged views and view tags. <code>addTagsToViews</code> and <code>removeTagsFromViews</code> handle many views and tags in one call.</li>
+    <li><strong>AutoML (9)</strong>: create, list and inspect analyses, delete a model, create, run, list and delete deployments, and run a what-if prediction.</li>
+    <li><strong>Backups (6)</strong>: list, start, check status and download backups, restore with a <code>confirmRestore</code> guard, and check restore status.</li>
+    <li><strong>Linked workspaces (7)</strong>: compatibility check, link, unlink, list, sync, master list and sync details.</li>
+    <li><strong>Data alerts (9)</strong> and <strong>data sources (5)</strong>.</li>
+    <li><strong>Variables (5)</strong>, <strong>slideshows (6)</strong> and <strong>sharing (5)</strong>: share, update, remove, get shared details and get my permissions.</li>
+    <li><strong>Users (4, read-only)</strong>: org users, workspace users, workspace groups and custom roles.</li>
+    <li><strong>Workspace</strong>: favorites for views and workspaces (4), and trash list and restore (2).</li>
+    <li><strong>Views</strong>: <code>getDependents</code>, one tool covering both view and column dependents.</li>
+  </ul>
+  <h4>SDK</h4>
+  <ul>
+    <li>Added <code>OrgAPI.getCustomRoles</code> and the tag, backup and linked-workspace calls.</li>
+    <li>Added typings for the existing AutoML, dependents, slideshow, variable, favorite, sharing, user/group and trash methods.</li>
+  </ul>
+  <h4>Skill</h4>
+  <ul>
+    <li>Added 27 reference files for the new tools, each under 300 lines and written for code mode.</li>
+    <li><code>workspace_management.md</code> gains dependents and trash sections. <code>deleteView</code> is no longer described as irreversible and points to the trash.</li>
+    <li>The new features are routed from <code>SKILL.md</code>.</li>
+  </ul>
+  <h4>Fixed</h4>
+  <ul>
+    <li><code>getMyPermissions</code> now uses the correct URL (<code>/share/mypermissions</code>).</li>
+  </ul>
+  <p>Please refer to the <a href="plugins-tools.html">tools reference</a> section for more information.</p>
+</article>
+<p>Release downloads are available on the <a href="https://github.com/zoho/analytics-mcp-server/releases" target="_blank" rel="noopener">GitHub releases page</a>.</p>
 
 <div class="callout"><p><strong class="t">Need help?</strong>Email <a href="mailto:support@zohoanalytics.com">support@zohoanalytics.com</a></p></div>
 

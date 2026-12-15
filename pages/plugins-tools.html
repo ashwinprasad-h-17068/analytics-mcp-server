@@ -1,0 +1,202 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tools Reference · Zoho Analytics Agent Plugin</title>
+<meta name="description" content="Tools available in the Zoho Analytics Agent Plugin (Local), grouped by area.">
+<link rel="icon" type="image/png" href="icons/zoho-analytics-icon.png">
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+<header class="site-header"><div class="inner">
+  <button class="icon-btn" id="menu-btn" aria-label="Toggle navigation">☰</button>
+  <a class="brand" href="index.html"><img class="brand-mark" src="icons/zoho-analytics-icon.png" alt="" width="32" height="32">Zoho Analytics <small>Agent Offerings</small></a>
+  <nav class="top-nav" aria-label="Primary">
+    <a href="index.html">Overview</a>
+    <a href="plugins.html" class="active">Local</a>
+    <a href="mcp-servers.html">Remote</a>
+    <button class="icon-btn" id="theme-btn" aria-label="Toggle theme">◐</button>
+  </nav>
+</div></header>
+
+<div class="layout">
+<aside class="sidebar" id="sidebar" aria-label="Site pages"></aside>
+<main>
+
+<span class="eyebrow">Local · Agent Plugin</span>
+<h1>Tools Reference</h1>
+<p class="lead">The 109 Zoho Analytics tools in the Agent Plugin, grouped by area. Tool names use <code>camelCase</code>. The tool set is similar to <a href="mcp-tools.html">Zoho MCP</a>, but not identical: for example, the plugin has <code>queryData</code>, <code>importData</code> and <code>exportData</code>, merged tag tools and a single <code>getDependents</code> tool.</p>
+<p><button type="button" class="btn" id="expand-all">Expand all</button> <button type="button" class="btn" id="collapse-all">Collapse all</button></p>
+<h2 id="tool-groups" data-toc="Tool groups">Tool groups</h2>
+<details><summary>AutoML <small>(9)</small></summary><div><div class="table-wrap"><table>
+  <tr><th>Tool</th><th>What it does</th></tr>
+  <tr><td><code>createAutomlAnalysis</code></td><td>Creates an AutoML analysis: configures a prediction task on a table and trains one model per chosen algorithm.</td></tr>
+  <tr><td><code>createAutomlDeployment</code></td><td>Deploys a trained AutoML model: reads rows from an input table, predicts, and writes the results to an output table, on a schedule.</td></tr>
+  <tr><td><code>deleteAutomlDeployment</code></td><td>Deletes an AutoML deployment, which stops its scheduled runs.</td></tr>
+  <tr><td><code>deleteAutomlModel</code></td><td>Deletes one trained model from an AutoML analysis.</td></tr>
+  <tr><td><code>getAutomlAnalyses</code></td><td>Lists the AutoML analyses in a workspace (id, name, prediction type, training table, draft flag).</td></tr>
+  <tr><td><code>getAutomlAnalysisDetails</code></td><td>Reads one AutoML analysis: prediction type, training table, target column, features, server size, status and its trained models.</td></tr>
+  <tr><td><code>getAutomlDeployments</code></td><td>Lists the deployments of a trained AutoML model: input and output tables, status, last run time, output columns, prediction column, import type.</td></tr>
+  <tr><td><code>runAutomlDeployment</code></td><td>Runs an AutoML deployment now, instead of waiting for its schedule: the model scores the input table and writes the results to the output table.</td></tr>
+  <tr><td><code>runAutomlWhatIf</code></td><td>Gets an on-the-fly prediction from a trained AutoML model for one set of input values ("what if" analysis).</td></tr>
+</table></div></div></details>
+<details><summary>Backup &amp; restore <small>(6)</small></summary><div><div class="table-wrap"><table>
+  <tr><th>Tool</th><th>What it does</th></tr>
+  <tr><td><code>downloadWorkspaceBackup</code></td><td>Downloads a workspace backup file and saves it on the server.</td></tr>
+  <tr><td><code>getWorkspaceBackupStatus</code></td><td>Checks the status of one workspace backup, typically one started with initiateWorkspaceBackup.</td></tr>
+  <tr><td><code>getWorkspaceBackups</code></td><td>Lists the backups of a workspace together with its automatic backup schedule and the current backup state.</td></tr>
+  <tr><td><code>getWorkspaceRestoreStatus</code></td><td>Checks the progress of a workspace restore started with restoreWorkspaceBackup.</td></tr>
+  <tr><td><code>initiateWorkspaceBackup</code></td><td>Starts an on-demand backup of a workspace.</td></tr>
+  <tr><td><code>restoreWorkspaceBackup</code></td><td>Restores a workspace backup over the workspace it was taken from.</td></tr>
+</table></div></div></details>
+<details><summary>Dashboards <small>(3)</small></summary><div><div class="table-wrap"><table>
+  <tr><th>Tool</th><th>What it does</th></tr>
+  <tr><td><code>createDashboard</code></td><td>Create a dashboard in a workspace.</td></tr>
+  <tr><td><code>readDashboardMetadata</code></td><td>Get the metadata of a dashboard.</td></tr>
+  <tr><td><code>updateDashboard</code></td><td>Update an existing dashboard.</td></tr>
+</table></div></div></details>
+<details><summary>Data alerts <small>(9)</small></summary><div><div class="table-wrap"><table>
+  <tr><th>Tool</th><th>What it does</th></tr>
+  <tr><td><code>changeAlertStatus</code></td><td>Enables or pauses one or more alerts.</td></tr>
+  <tr><td><code>createAlert</code></td><td>Creates a data alert on a report view.</td></tr>
+  <tr><td><code>deleteAlerts</code></td><td>Permanently deletes one or more alerts.</td></tr>
+  <tr><td><code>getAlertConfiguration</code></td><td>Returns the full configuration of an alert: schedule, rules, condition expression and every notification channel.</td></tr>
+  <tr><td><code>getAlertEvents</code></td><td>Returns the run history of an alert: when it was evaluated and whether it triggered, did not trigger, or errored.</td></tr>
+  <tr><td><code>getAlertsInView</code></td><td>Lists the data alerts configured on a report view, with their enabled state and last run details.</td></tr>
+  <tr><td><code>getViewMetadataForAlert</code></td><td>Returns what a view offers for building alert rules: the columns (with their viewColumnIndex), the operators and rule types each column allows, thresholds, and anomalies.</td></tr>
+  <tr><td><code>runAlert</code></td><td>Runs an alert right now instead of waiting for its schedule: evaluates its rules against the latest data.</td></tr>
+  <tr><td><code>updateAlert</code></td><td>Updates an existing alert (rename, change schedule, rules, recipients, channels, attached workflows).</td></tr>
+</table></div></div></details>
+<details><summary>Data modelling <small>(16)</small></summary><div><div class="table-wrap"><table>
+  <tr><th>Tool</th><th>What it does</th></tr>
+  <tr><td><code>addAggregateFormula</code></td><td>Add an aggregate formula to a table.</td></tr>
+  <tr><td><code>addColumn</code></td><td>Add one or more columns to a table.</td></tr>
+  <tr><td><code>addCustomFormulaColumn</code></td><td>Add a custom formula column to a table.</td></tr>
+  <tr><td><code>createLookup</code></td><td>Create a lookup relationship between two columns across two tables.</td></tr>
+  <tr><td><code>createQueryTable</code></td><td>Create a query table from a SQL query.</td></tr>
+  <tr><td><code>createTable</code></td><td>Create a table in a workspace.</td></tr>
+  <tr><td><code>deleteAggregateFormula</code></td><td>Delete an aggregate formula.</td></tr>
+  <tr><td><code>deleteColumn</code></td><td>Delete a column from a table.</td></tr>
+  <tr><td><code>deleteCustomFormulaColumn</code></td><td>Delete a custom formula column.</td></tr>
+  <tr><td><code>deleteLookup</code></td><td>Remove a lookup relationship from a column.</td></tr>
+  <tr><td><code>editAggregateFormula</code></td><td>Edit an aggregate formula.</td></tr>
+  <tr><td><code>editCustomFormulaColumn</code></td><td>Edit a custom formula column.</td></tr>
+  <tr><td><code>editQueryTable</code></td><td>Update the SQL query of a query table.</td></tr>
+  <tr><td><code>getQueryTableDetails</code></td><td>Get the SQL query and columns of a query table.</td></tr>
+  <tr><td><code>listAggregateFormulas</code></td><td>Fetches the list of aggregate formulas in a workspace or a specific view/table.</td></tr>
+  <tr><td><code>listCustomFormulaColumns</code></td><td>Fetches the list of custom formula columns defined on a specific table in Zoho Analytics.</td></tr>
+</table></div></div></details>
+<details><summary>Data operations <small>(6)</small></summary><div><div class="table-wrap"><table>
+  <tr><th>Tool</th><th>What it does</th></tr>
+  <tr><td><code>addRow</code></td><td>Add a row to a table.</td></tr>
+  <tr><td><code>deleteRows</code></td><td>Delete rows matching a criteria.</td></tr>
+  <tr><td><code>exportData</code></td><td>Export a table, report or other view to a file.</td></tr>
+  <tr><td><code>importData</code></td><td>Import data into an existing table.</td></tr>
+  <tr><td><code>queryData</code></td><td>Run a SQL query on a workspace and retrieve the data.</td></tr>
+  <tr><td><code>updateRows</code></td><td>Update rows in a table.</td></tr>
+</table></div></div></details>
+<details><summary>Data sources <small>(5)</small></summary><div><div class="table-wrap"><table>
+  <tr><th>Tool</th><th>What it does</th></tr>
+  <tr><td><code>getDatasources</code></td><td>Lists the datasources of a workspace (databases, cloud services, files, web/cloud-drive sources) together with their sync status, schedule and the tables imported from them.</td></tr>
+  <tr><td><code>getLastImportDetails</code></td><td>Returns the details of the most recent data import into a table/view: when it ran, its status, and column/row counts (success, warning, failed).</td></tr>
+  <tr><td><code>refetchData</code></td><td>Re-fetches (syncs) data from the datasource for one specific table/view, instead of the whole datasource.</td></tr>
+  <tr><td><code>syncData</code></td><td>Triggers an immediate data sync for a datasource, re-importing data from the external source into all the tables built from it.</td></tr>
+  <tr><td><code>updateDatasourceConnection</code></td><td>Updates the connection details (host, credentials, database, ...) of an existing database / cloud-service datasource.</td></tr>
+</table></div></div></details>
+<details><summary>Linked workspaces <small>(7)</small></summary><div><div class="table-wrap"><table>
+  <tr><th>Tool</th><th>What it does</th></tr>
+  <tr><td><code>getLinkedWorkspaceSyncDetails</code></td><td>Shows, for linked secondary (client) workspaces of a primary (master) workspace, the detailed result of the last sync and the changes still pending.</td></tr>
+  <tr><td><code>getLinkingCompatibility</code></td><td>Checks whether workspaces can be linked as secondary (client) workspaces of a primary (master) workspace, without linking anything.</td></tr>
+  <tr><td><code>getMasterLinkedWorkspaces</code></td><td>Lists the secondary (client) workspaces linked to one primary (master) workspace, with each one's sandboxId (link ID), last sync result and pending-changes flag.</td></tr>
+  <tr><td><code>getOrgLinkedWorkspaces</code></td><td>Lists every linked-workspace setup in an organization: each primary (master) workspace with its secondary (client) workspaces, grouped by organization.</td></tr>
+  <tr><td><code>linkWorkspaces</code></td><td>Links workspaces as secondary (client) workspaces of a primary (master) workspace, so that the primary workspace's modelling changes can be pushed to them with syncLinkedWorkspaces.</td></tr>
+  <tr><td><code>syncLinkedWorkspaces</code></td><td>Pushes (syncs) the primary (master) workspace's modelling changes (new and updated views) to its linked secondary (client) workspaces.</td></tr>
+  <tr><td><code>unlinkWorkspaces</code></td><td>Removes the link between a primary (master) workspace and some or all of its secondary (client) workspaces.</td></tr>
+</table></div></div></details>
+<details><summary>Reports <small>(3)</small></summary><div><div class="table-wrap"><table>
+  <tr><th>Tool</th><th>What it does</th></tr>
+  <tr><td><code>createReport</code></td><td>Create a report in a workspace.</td></tr>
+  <tr><td><code>readReportMetadata</code></td><td>Get the metadata of a report.</td></tr>
+  <tr><td><code>updateReport</code></td><td>Update an existing report.</td></tr>
+</table></div></div></details>
+<details><summary>Sharing &amp; permissions <small>(5)</small></summary><div><div class="table-wrap"><table>
+  <tr><th>Tool</th><th>What it does</th></tr>
+  <tr><td><code>getMyViewPermissions</code></td><td>Returns what the current user (the connected account) is allowed to do with a view: read, export, view underlying data, add / update / delete rows, import, drill down, share, comment.</td></tr>
+  <tr><td><code>getSharedDetails</code></td><td>Shows who each given view is shared with and with which permissions, row criteria and column limits.</td></tr>
+  <tr><td><code>removeShare</code></td><td>Stops sharing views with the given users (and groups), so they lose access to those views.</td></tr>
+  <tr><td><code>shareViews</code></td><td>Shares views (tables, reports, dashboards) with users, and optionally with groups or a white-label domain, giving them the permissions you choose, optionally limited to some rows and columns.</td></tr>
+  <tr><td><code>updateSharedDetails</code></td><td>Changes how ONE view is already shared: the permissions, row criteria and column limits for the given users (and groups).</td></tr>
+</table></div></div></details>
+<details><summary>Slideshows <small>(6)</small></summary><div><div class="table-wrap"><table>
+  <tr><th>Tool</th><th>What it does</th></tr>
+  <tr><td><code>createSlideshow</code></td><td>Creates a slideshow that presents a list of views (reports, dashboards, ...) one after another.</td></tr>
+  <tr><td><code>deleteSlideshow</code></td><td>Deletes a slideshow from a workspace.</td></tr>
+  <tr><td><code>getSlideshowDetails</code></td><td>Reads one slideshow: name, access type, the IDs of its views and its key.</td></tr>
+  <tr><td><code>getSlideshowUrl</code></td><td>Returns the URL that shows a slideshow, with display options for embedding or presenting.</td></tr>
+  <tr><td><code>getSlideshows</code></td><td>Lists the slideshows of a workspace (id, name, access type).</td></tr>
+  <tr><td><code>updateSlideshow</code></td><td>Renames a slideshow, changes its views or its access type, or replaces its link key.</td></tr>
+</table></div></div></details>
+<details><summary>Tags <small>(8)</small></summary><div><div class="table-wrap"><table>
+  <tr><th>Tool</th><th>What it does</th></tr>
+  <tr><td><code>addTagsToViews</code></td><td>Attaches one or more existing tags to one or more views.</td></tr>
+  <tr><td><code>createTag</code></td><td>Creates a new tag (a coloured label) in a workspace.</td></tr>
+  <tr><td><code>deleteTag</code></td><td>Permanently deletes a tag from a workspace.</td></tr>
+  <tr><td><code>getTaggedViews</code></td><td>Lists the views (tables, reports, dashboards, ...) in a workspace that currently carry a given tag.</td></tr>
+  <tr><td><code>getTags</code></td><td>Lists all tags that exist in a workspace, with their IDs, names and colors.</td></tr>
+  <tr><td><code>getViewTags</code></td><td>Lists the tags currently attached to one view (table, report, dashboard, ...).</td></tr>
+  <tr><td><code>removeTagsFromViews</code></td><td>Detaches tags from views.</td></tr>
+  <tr><td><code>updateTag</code></td><td>Renames a tag and/or changes its color.</td></tr>
+</table></div></div></details>
+<details><summary>Users &amp; groups <small>(4)</small></summary><div><div class="table-wrap"><table>
+  <tr><th>Tool</th><th>What it does</th></tr>
+  <tr><td><code>getCustomRoles</code></td><td>Lists the custom roles defined in the organization, with each role's access type and its permissions.</td></tr>
+  <tr><td><code>getOrgUsers</code></td><td>Lists the users of the organization with their email address, status and organization role.</td></tr>
+  <tr><td><code>getWorkspaceGroups</code></td><td>Lists the user groups of a workspace with their IDs, names, descriptions and member emails.</td></tr>
+  <tr><td><code>getWorkspaceUsers</code></td><td>Lists the users who have access to a workspace, with their email address, status and workspace role.</td></tr>
+</table></div></div></details>
+<details><summary>Variables <small>(5)</small></summary><div><div class="table-wrap"><table>
+  <tr><th>Tool</th><th>What it does</th></tr>
+  <tr><td><code>createVariable</code></td><td>Creates a custom variable in a workspace: a named placeholder whose value can differ per user.</td></tr>
+  <tr><td><code>deleteVariable</code></td><td>Permanently deletes a custom variable from a workspace.</td></tr>
+  <tr><td><code>getVariableDetails</code></td><td>Reads the full configuration of one custom variable: type, data type, per-user values (userSpecificData), default data and format.</td></tr>
+  <tr><td><code>getVariables</code></td><td>Lists the custom variables of a workspace with their IDs, names, types and data types.</td></tr>
+  <tr><td><code>updateVariable</code></td><td>Changes a custom variable: its name, type, data type, format, per-user values or default data.</td></tr>
+</table></div></div></details>
+<details><summary>Views <small>(4)</small></summary><div><div class="table-wrap"><table>
+  <tr><th>Tool</th><th>What it does</th></tr>
+  <tr><td><code>deleteView</code></td><td>Delete a view (it moves to the trash).</td></tr>
+  <tr><td><code>getDependents</code></td><td>Finds what depends on a view or on a column, so you can judge the impact of changing or deleting it.</td></tr>
+  <tr><td><code>getViewDetails</code></td><td>Get details of a view.</td></tr>
+  <tr><td><code>searchViews</code></td><td>Search for views in a workspace.</td></tr>
+</table></div></div></details>
+<details><summary>Workspaces, folders, favorites &amp; trash <small>(13)</small></summary><div><div class="table-wrap"><table>
+  <tr><th>Tool</th><th>What it does</th></tr>
+  <tr><td><code>addViewToFavorites</code></td><td>Marks a view (table, report, dashboard, ...) as a favorite of the current user, so it is easy to find.</td></tr>
+  <tr><td><code>addWorkspaceToFavorites</code></td><td>Marks a workspace as a favorite of the current user.</td></tr>
+  <tr><td><code>createFolder</code></td><td>Creates a folder under a specified workspace to organize views (tables, reports, dashboards).</td></tr>
+  <tr><td><code>createWorkspace</code></td><td>Create a new workspace.</td></tr>
+  <tr><td><code>deleteFolder</code></td><td>Deletes a folder from a workspace in Zoho Analytics.</td></tr>
+  <tr><td><code>getFolders</code></td><td>List all folders in a specified workspace to discover the folder structure.</td></tr>
+  <tr><td><code>getTrashViews</code></td><td>Lists the views (tables, ...) that were deleted from a workspace and are in its trash.</td></tr>
+  <tr><td><code>getWorkspaceList</code></td><td>List the workspaces you can access.</td></tr>
+  <tr><td><code>moveViewsToFolder</code></td><td>Moves one or more views (tables, reports, dashboards) into a specified folder within a workspace.</td></tr>
+  <tr><td><code>removeViewFromFavorites</code></td><td>Removes a view from the current user's favorites.</td></tr>
+  <tr><td><code>removeWorkspaceFromFavorites</code></td><td>Removes a workspace from the current user's favorites.</td></tr>
+  <tr><td><code>renameFolder</code></td><td>Renames an existing folder in a workspace.</td></tr>
+  <tr><td><code>restoreTrashView</code></td><td>Restores a deleted view (for example a table removed with deleteView) from the workspace trash, so it exists in the workspace again.</td></tr>
+</table></div></div></details>
+<script>
+document.getElementById('expand-all').onclick=function(){document.querySelectorAll('main details').forEach(function(d){d.open=true})};
+document.getElementById('collapse-all').onclick=function(){document.querySelectorAll('main details').forEach(function(d){d.open=false})};
+</script>
+
+<div class="page-nav" id="page-nav"></div>
+</main>
+<aside class="toc-aside" aria-label="On this page"><h4>On this page</h4><nav class="toc" id="toc"></nav></aside>
+</div>
+<footer class="site-footer">© Zoho Corporation Pvt. Ltd. · <a href="https://www.zoho.com/analytics/" target="_blank" rel="noopener">zoho.com/analytics</a> · <a href="https://github.com/zoho/analytics-mcp-server" target="_blank" rel="noopener">GitHub</a></footer>
+<script src="assets/nav.js"></script>
+<script src="assets/app.js"></script>
+</body>
+</html>
