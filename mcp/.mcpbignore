@@ -5,6 +5,8 @@
 .mcpbignore
 docker-compose*.yaml
 docker-compose*.yml
+docker-compose.yaml
 .env
 .env.*
 .vscode
+release

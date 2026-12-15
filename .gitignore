@@ -4,3 +4,4 @@ venv
 .env
 docker-compose.dev.yaml
 *.mcpb
+.claude

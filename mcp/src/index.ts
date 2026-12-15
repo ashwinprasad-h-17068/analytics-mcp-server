@@ -35,7 +35,7 @@ for (const envVar of requiredEnvVars) {
 
 const server = new McpServer({
   name: "zoho-analytics",
-  version: "1.0.9"
+  version: "1.1.1"
 });
 
 toolRegistry.setContext({ server });
@@ -46,7 +46,7 @@ registerCodeModeTools(server);
 const transport = new StdioServerTransport();
 (async () => {
   await server.connect(transport);
-  console.error("Zoho Analytics Plugin Compatible MCP server is running and connected to stdin/stdout::v1.0.9");
+  console.error("Zoho Analytics Plugin Compatible MCP server is running and connected to stdin/stdout::v1.1.1");
 })().catch((error) => {
   console.error("Failed to start Zoho Analytics Plugin MCP server:", error);
   process.exit(1);
