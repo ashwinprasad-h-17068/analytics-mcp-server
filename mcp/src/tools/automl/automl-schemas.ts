@@ -45,14 +45,66 @@ const gradientBoosting = z
     subSample: dec("Fraction of the data used per tree"),
   });
 
+export type PredictionType = (typeof PREDICTION_TYPES)[number];
+
+/** Valid algorithm keys per prediction type (the API rejects any other key). */
+export const ALGORITHM_KEYS_BY_TYPE: Record<PredictionType, readonly string[]> = {
+  REGRESSION: [
+    "decisionTreeRegression", "randomForestRegression", "olsRegression", "lassoRegression",
+    "ridgeRegression", "svmRegressor", "gradientBoostingRegression",
+  ],
+  CLASSIFICATION: [
+    "decisionTreeClassification", "randomForestClassification", "gradientBoostingClassification", "adaptiveBoost",
+    "logisticRegression", "maxEntropy", "linearDiscriminantAnalysis",
+  ],
+  CLUSTERING: ["kMeansPP", "kModes", "kPrototypes", "xMeans", "gMeans"],
+};
+
+/** Lowercase spellings that used to be documented; the API only accepts the camel-case ones. */
+const LEGACY_ALGORITHM_KEYS: Record<string, string> = {
+  decisiontreeClassification: "decisionTreeClassification",
+  decisiontreeRegression: "decisionTreeRegression",
+};
+
+export function normalizeAlgorithms(algorithms: Record<string, unknown>): Record<string, unknown> {
+  const out: Record<string, unknown> = {};
+  for (const [key, value] of Object.entries(algorithms)) out[LEGACY_ALGORITHM_KEYS[key] ?? key] = value;
+  return out;
+}
+
+/** Cross-field checks for createAutomlAnalysis that the per-field arg schema cannot express. */
+export function validateCreateAnalysis(args: {
+  predictionType: PredictionType;
+  targetColumn?: string;
+  algorithms: Record<string, unknown>;
+}): { message: string; path: string }[] {
+  const issues: { message: string; path: string }[] = [];
+  if (args.predictionType !== "CLUSTERING" && !args.targetColumn) {
+    issues.push({
+      message: `Validation failed - targetColumn is required when predictionType is ${args.predictionType}`,
+      path: "targetColumn",
+    });
+  }
+  const valid = ALGORITHM_KEYS_BY_TYPE[args.predictionType];
+  for (const key of Object.keys(args.algorithms)) {
+    if (!valid.includes(key)) {
+      issues.push({
+        message: `Validation failed - '${key}' is not a ${args.predictionType} algorithm. Valid keys: ${valid.join(", ")}`,
+        path: `algorithms.${key}`,
+      });
+    }
+  }
+  return issues;
+}
+
 /**
  * Algorithms to train, keyed by algorithm name. Every key and every parameter is optional (the documentation
- * gives no defaults or ranges). Unknown keys are passed through unchanged.
+ * gives no defaults or ranges). Keys are checked against predictionType by createAutomlAnalysis.
  */
 export const AlgorithmsSchema = z
   .looseObject({
     // Regression
-    decisiontreeRegression: decisionTree.optional().describe("Regression. Decision tree"),
+    decisionTreeRegression: decisionTree.optional().describe("Regression. Decision tree"),
     randomForestRegression: randomForest.optional().describe("Regression. Random forest"),
     olsRegression: z
       .looseObject({
@@ -94,8 +146,7 @@ export const AlgorithmsSchema = z
       })
       .optional()
       .describe("Classification. AdaBoost"),
-    decisiontreeClassification: decisionTree.optional().describe("Classification. Decision tree (spelling as in the documentation's parameter table)"),
-    decisionTreeClassification: decisionTree.optional().describe("Classification. Decision tree (spelling used in the documentation's sample request)"),
+    decisionTreeClassification: decisionTree.optional().describe("Classification. Decision tree"),
     randomForestClassification: randomForest.optional().describe("Classification. Random forest"),
     logisticRegression: z
       .looseObject({

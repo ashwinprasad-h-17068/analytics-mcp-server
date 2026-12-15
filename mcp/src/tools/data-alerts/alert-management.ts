@@ -81,7 +81,7 @@ const AlertMetadataColumnDto = z.looseObject({
   axis: z.string().nullish(),
   axisType: z.string().nullish(),
   axisDisplayName: z.string().nullish().describe("Column display name"),
-  operation: z.string().nullish().describe("Aggregation applied, e.g. GROUP, SUM"),
+  operation: z.string().nullish().describe("Aggregation applied, e.g. GROUPBY, SUM"),
   dataType: z.string().nullish(),
   viewId: z.string().nullish(),
   formulaId: z.string().nullish(),

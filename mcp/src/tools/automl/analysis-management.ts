@@ -2,13 +2,15 @@ import { z } from "zod";
 import { defineTool } from "../../tool-registry";
 import { getAnalyticsClient, config } from "../../utils/apiUtil";
 import { retryWithFallback } from "../../utils/common";
-import { ok, failFromError } from "../../response";
+import { ok, fail, failFromError } from "../../response";
 import { NoData, idResult, listResult } from "../../dtos";
 import {
   orgIdArg,
   PREDICTION_TYPES,
   ServerOptionSchema,
   AlgorithmsSchema,
+  normalizeAlgorithms,
+  validateCreateAnalysis,
   AutomlAnalysisSummaryDto,
   AutomlAnalysisDto,
 } from "./automl-schemas";
@@ -21,9 +23,9 @@ defineTool({
     2) Use this to predict a column (regression or classification) or to group rows (clustering) from historical data.
 
     Important Notes:
-    1) trainingTableId is the ID of the table (view) holding the training data; use searchViews or getViewDetails to find it. features are column names of that table (1 to 100).
-    2) predictionType: REGRESSION predicts a number, CLASSIFICATION predicts a category, CLUSTERING groups rows. targetColumn is the column to predict. The documentation does not mark it required, but REGRESSION and CLASSIFICATION need one; CLUSTERING does not predict a column.
-    3) algorithms is an object keyed by algorithm name, each with optional parameters. The documentation groups the keys by prediction type (regression, classification, clustering) but does not state that mixing is rejected; pick algorithms that match predictionType. No defaults are documented, so an empty object per algorithm ({}) is the way to ask for an algorithm without tuning it, and the documentation does not say whether at least one algorithm is required.
+    1) trainingTableId is the ID of the table (view) holding the training data; use searchViews or getViewDetails to find it. features are column names of that table (at least 3, at most 100; the tool rejects fewer than 3).
+    2) predictionType: REGRESSION predicts a number, CLASSIFICATION predicts a category, CLUSTERING groups rows. targetColumn is the column to predict and is required for REGRESSION and CLASSIFICATION; CLUSTERING does not predict a column.
+    3) algorithms is an object keyed by algorithm name, each with optional parameters. Keys are case-sensitive (e.g. decisionTreeClassification, decisionTreeRegression) and must belong to the chosen predictionType; wrong keys are rejected before the request is sent, with path algorithms.<key>. No defaults are documented, so an empty object per algorithm ({}) is the way to ask for an algorithm without tuning it, and the documentation does not say whether at least one algorithm is required.
     4) The documentation does not say whether training finishes before this call returns. After creating, call getAutomlAnalysisDetails and check data.models[].trainingStatus before deploying or predicting. The model IDs (data.models[].id) are needed by createAutomlDeployment, runAutomlWhatIf and deleteAutomlModel.
     5) Training uses server resources chosen with serverOption (1 = 8GB, 2 = 16GB, 3 = 32GB). The documentation does not mention quotas or credits.
     6) The documentation does not say whether the returned id is the analysis ID, but it is the only id returned and is used as analysisId by the other AutoML tools.
@@ -33,9 +35,9 @@ defineTool({
     - name (str): Name of the analysis, max 60 characters.
     - description (str | optional): Max 1000 characters.
     - trainingTableId (str): ID of the training table.
-    - targetColumn (str | optional): Column to predict (regression / classification).
+    - targetColumn (str | required for REGRESSION / CLASSIFICATION): Column to predict.
     - predictionType (str): REGRESSION, CLASSIFICATION or CLUSTERING.
-    - features (list[str]): Feature column names (1-100).
+    - features (list[str]): Feature column names (3-100).
     - serverOption (int): 1 = 8GB, 2 = 16GB, 3 = 32GB.
     - algorithms (object): Algorithms to train with optional parameters.
     - orgId (str | optional): The ID of the organization. Defaults to config.ORGID if not provided.
@@ -48,9 +50,9 @@ defineTool({
     name: z.string().min(1).max(60).describe("Name of the analysis, max 60 characters"),
     description: z.string().max(1000).optional().describe("Optional. Description, max 1000 characters"),
     trainingTableId: z.string().describe("ID of the table that holds the training data (from searchViews / getViewDetails)"),
-    targetColumn: z.string().optional().describe("Column to predict. Needed for REGRESSION and CLASSIFICATION (the documentation does not mark it required); not used for CLUSTERING"),
+    targetColumn: z.string().optional().describe("Column to predict. Required for REGRESSION and CLASSIFICATION; not used for CLUSTERING"),
     predictionType: z.enum(PREDICTION_TYPES).describe("REGRESSION (predict a number), CLASSIFICATION (predict a category) or CLUSTERING (group rows)"),
-    features: z.array(z.string()).min(1).max(100).describe("Names of the training-table columns used as features (1 to 100)"),
+    features: z.array(z.string()).min(3).max(100).describe("Names of the training-table columns used as features (3 to 100)"),
     serverOption: ServerOptionSchema,
     algorithms: AlgorithmsSchema,
     orgId: orgIdArg,
@@ -58,6 +60,11 @@ defineTool({
   returns: idResult("analysisId", "ID of the created AutoML analysis"),
   handler: async ({ workspaceId, name, description, trainingTableId, targetColumn, predictionType, features, serverOption, algorithms, orgId }) => {
     try {
+      const normalizedAlgorithms = normalizeAlgorithms(algorithms);
+      const issues = validateCreateAnalysis({ predictionType, targetColumn, algorithms: normalizedAlgorithms });
+      if (issues.length > 0) {
+        return fail(issues, 'Invalid arguments for "createAutomlAnalysis". Check the skill reference for valid algorithm keys per predictionType.');
+      }
       if (!orgId) orgId = config.ORGID || "";
       return await retryWithFallback(
         [orgId],
@@ -70,7 +77,7 @@ defineTool({
           if (description !== undefined) extra.description = description;
           if (targetColumn !== undefined) extra.targetColumn = targetColumn;
           const analysisId = await workspaceInst.createAutomlAnalysis(
-            name, trainingTableId, predictionType, features, serverOption, algorithms, extra
+            name, trainingTableId, predictionType, features, serverOption, normalizedAlgorithms, extra
           );
           return ok(
             { analysisId: String(analysisId) },
@@ -143,6 +150,7 @@ defineTool({
     1) Each model has id, name, scoreParamName (e.g. "Classification Accuracy"), score (a string), trainingStatus, lastTrainingTime, algorithm (the algorithm key with the parameters used) and isDeployed.
     2) Use the model id as modelId in createAutomlDeployment, runAutomlWhatIf, getAutomlDeployments and deleteAutomlModel.
     3) Use getAutomlAnalyses to find the analysisId.
+    4) While a model is still training, scoreParamName is null and score is "-"; wait for trainingStatus "Completed" before comparing scores.
 
     Arguments:
     - workspaceId (str): The ID of the workspace.

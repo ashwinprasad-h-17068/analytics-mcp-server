@@ -31,7 +31,7 @@ defineTool({
     2) matchingColumns is required when importType is UPDATEADD (checked before the call).
     3) scheduleDetails is required. Use { "calendarFrequency": "none" } for no schedule and trigger runs manually with runAutomlDeployment. Otherwise set calendarFrequency (hourly / daily / weekly / monthly) with the optional interval, hour, minute, weekDay (1 = Sunday ... 7 = Saturday) and monthDay (1-31, or 99 for the last day). The documentation does not say which of these are needed for which frequency, nor what timezone applies when timezone is omitted.
     4) Get modelId from getAutomlAnalysisDetails (data.models[].id) and use a model whose trainingStatus is completed. inputTableId comes from searchViews / getViewDetails. outputColumns (1-100) are columns of the input table to carry into the output table; predictionColumn is the column that receives the prediction.
-    5) Creating a deployment does not appear to run it immediately; use runAutomlDeployment to run it now. The documentation does not say whether the first run happens automatically.
+    5) Creating a deployment runs it according to the scheduleDetails you provide (with calendarFrequency "none" there is no schedule). To run it synchronously, use runAutomlDeployment.
 
     Arguments:
     - workspaceId (str): The ID of the workspace.
@@ -208,7 +208,7 @@ defineTool({
     1) Deletes an AutoML deployment, which stops its scheduled runs.
 
     Important Notes:
-    1) The documentation says only "Delete an AutoML analysis deployment". It does not say whether the deletion is reversible or whether the output table and its data are deleted too. Treat it as permanent, do not assume the output table survives, and confirm with the user first.
+    1) "Delete an AutoML analysis deployment" is permanent. Confirm with the user first. The output table survives the deletion of the deployment; delete it separately with deleteView if it is no longer needed.
     2) Get deploymentId from getAutomlDeployments or createAutomlDeployment. The model ID is not needed.
 
     Arguments:

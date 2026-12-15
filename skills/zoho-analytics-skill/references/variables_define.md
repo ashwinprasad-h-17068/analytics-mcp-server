@@ -83,10 +83,10 @@ return await tools.createVariable({
 
 ## 2. Update a Variable
 
-Changes a variable. `variableName`, `variableType` and `variableDataType` are required again, and the docs do not say whether omitted fields are kept or cleared.
+Changes a variable. The tool replaces the whole configuration, so the tool fills every omitted `variableName`, `variableType`, `variableDataType`, `userSpecificData` and `defaultData` from the current variable. Send only what you change.
 
 **Important Notes:**
-- **Read first, then send the complete configuration:** `getVariableDetails` → modify → `updateVariable` including `userSpecificData`, `defaultData` and `format` you want to keep.
+- **Omitted `userSpecificData` / `defaultData` are kept** (read from the current variable). To remove all per-user values send `userSpecificData: []`. An omitted `format` is kept by the API. When you do send `userSpecificData`, it replaces the whole list, so include the entries to keep.
 - `getVariableDetails` shows only `format.alignment`; ask the user for other format settings if they matter.
 - Objects that use the variable are affected by changes; the docs do not describe how.
 
@@ -106,7 +106,7 @@ return await tools.updateVariable({
 })
 ```
 
-**Example** — add a user to the variable above (read-modify-write):
+**Example** — add a user to the variable above (read the list, append, send it back in full):
 
 ```js
 const workspaceId = "137687000006991001", variableId = "137687000007146340";

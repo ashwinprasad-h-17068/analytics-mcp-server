@@ -10,9 +10,9 @@ export const TagDto = z
 
 export const TaggedViewDto = z
   .looseObject({
-    id: z.string().describe("View ID"),
-    name: z.string().describe("View name"),
-    type: z.string().nullish().describe("View type as returned by the API, e.g. AnalysisView, Pivot, Dashboard"),
+    viewId: z.string().describe("View ID"),
+    viewName: z.string().describe("View name"),
+    viewType: z.string().nullish().describe("View type as returned by the API, e.g. AnalysisView, Pivot, Dashboard"),
   })
   .meta({ id: "TaggedView", description: "A view that carries a given tag" });
 

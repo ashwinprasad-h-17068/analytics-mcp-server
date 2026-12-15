@@ -99,7 +99,7 @@ defineTool({
     - orgId (str | optional): The ID of the organization. Defaults to config.ORGID if not provided.
 
     Returns:
-    - data.views: array of { id, name, type }; data.count: number of views returned.
+    - data.views: array of { viewId, viewName, viewType }; data.count: number of views returned.
   `,
   args: {
     workspaceId: z.string().describe("The ID of the workspace"),
@@ -119,11 +119,13 @@ defineTool({
         async (org_id, workspace) => {
           const ac = getAnalyticsClient();
           const workspaceInst = ac.getWorkspaceInstance(org_id, workspace);
-          const views = (await workspaceInst.getTaggedViews(tagId, pickDefined({ limit, offset }))) as any[] | null | undefined;
-          if (!views || views.length === 0) {
+          const raw = (await workspaceInst.getTaggedViews(tagId, pickDefined({ limit, offset }))) as any[] | null | undefined;
+          // Same field names as searchViews / getViewDetails (the API returns id / name / type).
+          const views = (raw ?? []).map(({ id, name, type, ...rest }) => ({ ...rest, viewId: String(id), viewName: name, viewType: type }));
+          if (views.length === 0) {
             return ok({ views: [], count: 0 }, "No views found for this tag (with the given limit/offset).");
           }
-          return ok({ views, count: views.length }, `Found ${views.length} view(s). Use data.views[].id as viewId in other tools.`);
+          return ok({ views, count: views.length }, `Found ${views.length} view(s). Use data.views[].viewId as viewId in other tools.`);
         },
         workspaceId
       );

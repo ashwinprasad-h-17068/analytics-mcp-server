@@ -104,7 +104,7 @@ defineTool({
 
     Important Notes:
     1) At least one of slideName, viewIds, regenerateSlideKey, accessType must be given (checked before the call).
-    2) The documentation does not say whether viewIds replaces the current list or adds to it: read the current views with getSlideshowDetails and send the COMPLETE list you want.
+    2) viewIds REPLACES the current list of views: read the current views with getSlideshowDetails and send the COMPLETE list you want.
     3) Setting accessType 1 makes the slideshow viewable without login by anyone with the link; confirm with the user. The documentation does not say whether an omitted accessType keeps the current value; only send it when you want to change it.
     4) regenerateSlideKey true creates a new key and DISABLES the previously generated link (existing embeds and shared links stop working). Get the new link with getSlideshowUrl.
     5) validateSystemTags behaves as in createSlideshow.
@@ -126,7 +126,7 @@ defineTool({
     workspaceId: z.string().describe("The ID of the workspace"),
     slideId: z.string().describe("The ID of the slideshow to update (from getSlideshows)"),
     slideName: z.string().min(1).optional().describe("Optional. New name of the slideshow"),
-    viewIds: z.array(z.string()).min(1).optional().describe("Optional. Complete list of view IDs of the slideshow (the documentation does not say whether this replaces or extends the current list)"),
+    viewIds: z.array(z.string()).min(1).optional().describe("Optional. Complete list of view IDs of the slideshow; it replaces the current list"),
     regenerateSlideKey: z.boolean().optional().describe("Optional. Default false. true generates a new key and disables the previously generated link"),
     accessType: AccessTypeSchema.optional().describe("Optional. 0 = with login (default), 1 = without login (anyone with the link; confirm with the user), 2 = labelled 'Sort' in the documentation"),
     validateSystemTags,

@@ -44,7 +44,7 @@ Creates a tag. It is not attached to any view until you call `addTagsToViews`.
 **Arguments:**
 - `workspaceId` (required): The workspace in which to create the tag.
 - `name` (required): 1 to 100 characters, unique in the workspace (case-sensitive comparison).
-- `colorCode` (required): 6-digit hex colour, e.g. `"#FF0000"`. Include the `#` (the documentation does not say whether it is optional).
+- `colorCode` (required): 6-digit hex colour, e.g. `"#FF0000"`. The `#` is optional (added for you); named colours like `"red"` and 3-digit hex are rejected before the call.
 
 **Returns (`data`):** `{ tagId: string }`.
 
@@ -76,7 +76,7 @@ Renames a tag and/or changes its colour. The tag keeps its id and its views.
 - `workspaceId` (required): The workspace that contains the tag.
 - `tagId` (required): The tag to update (from `getTags`).
 - `name` (optional): New name, 1 to 100 characters, unique in the workspace.
-- `colorCode` (optional): New 6-digit hex colour.
+- `colorCode` (optional): New 6-digit hex colour (`#` optional).
 
 **Important Notes:**
 - At least one of `name` and `colorCode` is required; the tool rejects a call with neither.

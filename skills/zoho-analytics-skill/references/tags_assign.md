@@ -105,7 +105,7 @@ Returns the views that currently carry a tag.
 - `limit` (optional, integer): Maximum views to return (positive). Default: all.
 - `offset` (optional, integer): Views to skip, for paging. Default `0`.
 
-**Returns (`data`):** `{ views: { id, name, type }[], count: number }`. `type` is e.g. `AnalysisView`, `Pivot`, `Dashboard`.
+**Returns (`data`):** `{ views: { viewId, viewName, viewType }[], count: number }`. `viewType` is e.g. `AnalysisView`, `Pivot`, `Dashboard`.
 
 ```js
 return await tools.getTaggedViews({

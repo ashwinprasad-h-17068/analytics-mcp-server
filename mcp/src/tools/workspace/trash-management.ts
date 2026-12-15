@@ -32,7 +32,7 @@ defineTool({
 
     Important Notes:
     1) Read-only: nothing is changed.
-    2) The documentation does not say how long views stay in the trash, who can see them, whether reports or dashboards also appear (its sample shows tables only), or whether the list is paged or sorted.
+    2) Besides tables, query tables, charts (AnalysisView) and dashboards also appear.
     3) deletedTime is returned exactly as the API sends it (a string; the unit is not documented).
     4) deletedBy is an email address: show the user only what they need.
 

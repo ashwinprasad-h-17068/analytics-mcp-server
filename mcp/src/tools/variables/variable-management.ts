@@ -24,6 +24,9 @@ const DEFINITION_NOTES = `
     - userSpecificData: values per user, matched by emailIds. A user that is not listed gets the variable's default data (defaultData).
     - format.showPercent is only valid for PERCENT. Numbers in values / defaultValue / minValue / maxValue / stepSize are sent as strings.`;
 
+const dropNulls = (o: Record<string, unknown>): Record<string, any> =>
+  Object.fromEntries(Object.entries(o).filter(([, v]) => v !== null && v !== undefined));
+
 const variableArgs = {
   variableName: z.string().min(1).describe("Name of the variable. It is referenced as ${name} in share criteria and aggregate formulas"),
   variableType: VariableTypeSchema,
@@ -94,17 +97,18 @@ defineTool({
     1) Changes a custom variable: its name, type, data type, format, per-user values or default data.
 
     Important Notes:
-    1) The documentation does not say whether an update replaces the whole configuration or only the fields you send, and name, variableType and variableDataType are required every time. To be safe, read the current configuration with getVariableDetails first, change it, and send the COMPLETE configuration (including userSpecificData, defaultData and format to keep). getVariableDetails returns only format.alignment, so other format fields cannot be read back: ask the user for them if they matter.
+    1) The Tool replaces the whole configuration, so this tool fills omitted variableName, variableType, variableDataType, userSpecificData and defaultData from the current variable before sending. Send only what you want to change. To remove all per-user values send userSpecificData: []. An omitted format is kept by the API. getVariableDetails returns only format.alignment, so other format fields cannot be read back: ask the user for them if they matter.
     2) Same rules as createVariable:${DEFINITION_NOTES}
     3) Objects that already use the variable (share filters, formulas, user filters) are affected by changes. The documentation does not describe how.
 
     Arguments:
     - workspaceId (str): The ID of the workspace.
     - variableId (str): The ID of the variable (from getVariables).
-    - variableName (str): New (or unchanged) name.
-    - variableType (str): LIST, RANGE or ALL_VALUES.
-    - variableDataType (str): PLAIN, NUMBER, POSITIVE_NUMBER, DECIMAL_NUMBER, CURRENCY or PERCENT.
-    - format, userSpecificData, defaultData: as in createVariable.
+    - variableName (str | optional): New name; defaults to the current name.
+    - variableType (str | optional): LIST, RANGE or ALL_VALUES; defaults to the current type.
+    - variableDataType (str | optional): PLAIN, NUMBER, POSITIVE_NUMBER, DECIMAL_NUMBER, CURRENCY or PERCENT; defaults to the current one.
+    - userSpecificData (list | optional): omit to keep the current per-user values, [] to remove them.
+    - format, defaultData: as in createVariable (omitted defaultData is kept).
     - orgId (str | optional): The ID of the organization. Defaults to config.ORGID if not provided.
 
     Returns:
@@ -114,13 +118,15 @@ defineTool({
     workspaceId: z.string().describe("The ID of the workspace"),
     variableId: z.string().describe("The ID of the variable to update (from getVariables)"),
     ...variableArgs,
+    variableName: variableArgs.variableName.optional().describe("Optional. New name; defaults to the current name"),
+    variableType: VariableTypeSchema.optional().describe("Optional. Defaults to the current type"),
+    variableDataType: VariableDataTypeSchema.optional().describe("Optional. Defaults to the current data type"),
+    userSpecificData: z.array(UserSpecificDataSchema).optional().describe("Optional. Per-user values. Omit to KEEP the current ones; send [] to remove all of them"),
     orgId: orgIdArg,
   },
   returns: NoData,
   handler: async ({ workspaceId, variableId, variableName, variableType, variableDataType, format, userSpecificData, defaultData, orgId }) => {
     try {
-      const built = buildVariableConfig({ variableName, variableType, variableDataType, format, userSpecificData, defaultData });
-      if (!built.ok) return fail({ message: built.message, path: built.path });
       if (!orgId) orgId = config.ORGID || "";
       return await retryWithFallback(
         [orgId],
@@ -129,8 +135,38 @@ defineTool({
         async (org_id, workspace) => {
           const ac = getAnalyticsClient();
           const workspaceInst = ac.getWorkspaceInstance(org_id, workspace);
-          await workspaceInst.updateVariable(variableId, variableName, built.dataTypeId, built.typeId, built.config);
-          return ok(null, `Variable '${variableId}' updated. Verify with getVariableDetails.`);
+
+          // The API replaces the configuration: an omitted userSpecificData / defaultData is wiped.
+          // Fill every omitted field from the current configuration so a partial update is safe.
+          let name = variableName;
+          let type = variableType;
+          let dataType = variableDataType;
+          let perUser = userSpecificData;
+          let defaults = defaultData;
+          const kept: string[] = [];
+          if (!name || !type || !dataType || perUser === undefined || defaults === undefined) {
+            const current = await workspaceInst.getVariableDetails(variableId);
+            name = name ?? current?.variableName;
+            type = type ?? (typeName(current?.variableType) as typeof type);
+            dataType = dataType ?? (dataTypeName(current?.variableDataType) as typeof dataType);
+            if (perUser === undefined && Array.isArray(current?.userSpecificData) && current.userSpecificData.length > 0) {
+              perUser = current.userSpecificData.map(dropNulls);
+              kept.push("userSpecificData");
+            }
+            if (defaults === undefined && current?.defaultData) {
+              defaults = dropNulls(current.defaultData);
+              kept.push("defaultData");
+            }
+          }
+          if (!name || !type || !dataType) {
+            return fail("Could not determine variableName, variableType or variableDataType from the current variable; pass them explicitly.");
+          }
+
+          const built = buildVariableConfig({ variableName: name, variableType: type, variableDataType: dataType, format, userSpecificData: perUser, defaultData: defaults });
+          if (!built.ok) return fail({ message: built.message, path: built.path });
+          await workspaceInst.updateVariable(variableId, name, built.dataTypeId, built.typeId, built.config);
+          const note = kept.length ? ` Omitted ${kept.join(" and ")} kept from the current configuration (pass userSpecificData: [] to clear per-user values).` : "";
+          return ok(null, `Variable '${variableId}' updated.${note} Verify with getVariableDetails.`);
         },
         workspaceId
       );

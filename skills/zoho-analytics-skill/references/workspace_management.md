@@ -196,7 +196,7 @@ return await tools.deleteView({ workspaceId: "123456789", viewId: "987654321" })
 
 ## 6. Trash: List and Restore Deleted Views
 
-Views removed with `deleteView` can be listed with `getTrashViews` and brought back with `restoreTrashView`. The documentation does not say whether every delete goes to the trash, how long a view stays there, or who can see it, so treat the trash as a safety net, not a guarantee.
+Views removed with `deleteView` can be listed with `getTrashViews` and brought back with `restoreTrashView`. Deleted tables, charts and pivots all go to the trash and can be restored (`withDependents: true` also works). Restoring a view twice fails with a clear `7929 already restored` error. The documentation does not say how long a view stays in the trash or who can see it.
 
 ### 6.1 List the trash (`getTrashViews`)
 

@@ -6,6 +6,12 @@ import { ok, fail, failFromError } from "../../response";
 import { NoData, idResult, listResult } from "../../dtos";
 import { TagDto, pickDefined } from "./tag-schemas";
 
+/** 6-digit hex colour; the leading "#" is optional on input and always added before the API call (the API requires it). */
+const ColorCodeSchema = z
+  .string()
+  .regex(/^#?[0-9A-Fa-f]{6}$/, 'colorCode must be a 6-digit hex colour such as "#FF0000" (named colours like "red" are not accepted)')
+  .transform((c) => (c.startsWith("#") ? c : "#" + c));
+
 const orgIdArg = z
   .string()
   .optional()
@@ -20,7 +26,7 @@ defineTool({
 
     Important Notes:
     1) The tag name must be unique within the workspace; the comparison is case-sensitive. Length: 1 to 100 characters.
-    2) colorCode is a 6-digit hex color such as "#FF0000". The documentation does not say whether the leading '#' is optional, so include it.
+    2) colorCode is a 6-digit hex color such as "#FF0000". The leading '#' is optional (it is added for you); named colors such as "red" and 3-digit hex are rejected before the call.
     3) Creating a tag does not attach it to any view. Use addTagsToViews with data.tagId to attach it.
 
     Arguments:
@@ -35,7 +41,7 @@ defineTool({
   args: {
     workspaceId: z.string().describe("The ID of the workspace in which the tag is created"),
     name: z.string().min(1).max(100).describe("Display name of the tag. 1 to 100 characters, unique in the workspace (case-sensitive)"),
-    colorCode: z.string().describe('Color of the tag as a 6-digit hex code, e.g. "#FF0000"'),
+    colorCode: ColorCodeSchema.describe('Color of the tag as a 6-digit hex code, e.g. "#FF0000" (the "#" is optional)'),
     orgId: orgIdArg,
   },
   returns: idResult("tagId", "ID of the newly created tag"),
@@ -85,7 +91,7 @@ defineTool({
     workspaceId: z.string().describe("The ID of the workspace that contains the tag"),
     tagId: z.string().describe("The ID of the tag to update (from getTags)"),
     name: z.string().min(1).max(100).optional().describe("Optional. New name, 1 to 100 characters, unique in the workspace. At least one of name / colorCode is required"),
-    colorCode: z.string().optional().describe('Optional. New 6-digit hex color, e.g. "#CC0000". At least one of name / colorCode is required'),
+    colorCode: ColorCodeSchema.optional().describe('Optional. New 6-digit hex color, e.g. "#CC0000" (the "#" is optional). At least one of name / colorCode is required'),
     orgId: orgIdArg,
   },
   returns: NoData,

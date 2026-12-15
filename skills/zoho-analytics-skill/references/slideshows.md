@@ -103,7 +103,7 @@ return await tools.getSlideshowUrl({
 
 **Arguments:** `workspaceId`, `slideId` (required) and at least one of:
 - `slideName`: new name.
-- `viewIds`: the views. The docs do not say whether this replaces or extends the current list, so send the **complete** list (read it with `getSlideshowDetails`).
+- `viewIds`: the views. This **replaces** the current list, so send the **complete** list (read it with `getSlideshowDetails`).
 - `regenerateSlideKey` (boolean, default `false`): `true` creates a new key and **disables the previously generated link**: existing embeds and shared links stop working. Fetch the new link with `getSlideshowUrl`.
 - `accessType`: `0`, `1` or `2`. Only send it to change access; confirm with the user for `1`.
 - `validateSystemTags`: as in create.

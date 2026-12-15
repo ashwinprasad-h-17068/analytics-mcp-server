@@ -4,10 +4,12 @@ Reference for the `algorithms` object of `createAutomlAnalysis`: keys are algori
 
 ```json
 {
-    "decisiontreeClassification": { "maximumDepth": 4 },
+    "decisionTreeClassification": { "maximumDepth": 4 },
     "randomForestClassification": { "maximumDepth": 5, "numberOfTrees": 100 }
 }
 ```
+
+Keys are case-sensitive and must belong to the `predictionType` you chose (wrong keys fail before the request is sent, with path `algorithms.<key>`).
 
 Parameter types: `int` = whole number, `dec` = decimal number, `bool` = true/false. Send numbers as numbers.
 
@@ -17,7 +19,7 @@ Parameter types: `int` = whole number, `dec` = decimal number, `bool` = true/fal
 
 | Algorithm key | Parameters |
 |---|---|
-| `decisiontreeRegression` | `minimumSampleSplit` (int, minimum data points to split a node), `maximumDepth` (int) |
+| `decisionTreeRegression` | `minimumSampleSplit` (int, minimum data points to split a node), `maximumDepth` (int) |
 | `randomForestRegression` | `minimumSampleSplit` (int), `maximumDepth` (int), `numberOfTrees` (int) |
 | `olsRegression` | `intercept` (bool, learn a constant term), `allowAlternateModel` (bool, numerically stable fallback when the data is multicollinear or singular) |
 | `lassoRegression` | `tolerance` (dec, stopping threshold), `shrinkage` (int), `maximumIterations` (int) |
@@ -33,7 +35,7 @@ Parameter types: `int` = whole number, `dec` = decimal number, `bool` = true/fal
 
 | Algorithm key | Parameters |
 |---|---|
-| `decisiontreeClassification` | `minimumSampleSplit` (int), `maximumDepth` (int) |
+| `decisionTreeClassification` | `minimumSampleSplit` (int), `maximumDepth` (int) |
 | `randomForestClassification` | `minimumSampleSplit` (int), `maximumDepth` (int), `numberOfTrees` (int) |
 | `gradientBoostingClassification` | same as `gradientBoostingRegression` |
 | `adaptiveBoost` (AdaBoost) | `maximumDepth` (int), `maximumNodes` (int), `nodeSize` (int), `numberOfTrees` (int) |
@@ -41,7 +43,7 @@ Parameter types: `int` = whole number, `dec` = decimal number, `bool` = true/fal
 | `maxEntropy` (multinomial logistic) | `lambda` (dec), `maximumIterations` (int), `tolerance` (dec) |
 | `linearDiscriminantAnalysis` | `tolerance` (dec) |
 
-Spelling note: the docs' parameter table writes `decisiontreeClassification` / `decisiontreeRegression` (lowercase t), but the docs' sample request writes `decisionTreeClassification`. The tool accepts both spellings for classification and passes them through. Use the table spelling first; if the API rejects it, try the sample spelling.
+Spelling note: the Tool only accepts `decisionTreeClassification` / `decisionTreeRegression` (capital T). The lowercase-t spellings from the old docs are rewritten by the tool, but do not use them.
 
 ---
 

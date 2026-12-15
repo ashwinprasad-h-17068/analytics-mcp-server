@@ -349,7 +349,7 @@ defineTool({
   description: `
     Delete a view (table, report, or dashboard) in the specified workspace.
     Confirm the viewId with the user first; run getDependents before deleting.
-    Deleted views can be listed with getTrashViews and restored with restoreTrashView. The documentation does not say whether every delete goes to the trash or how long a view stays there, so do not rely on it as an undo.
+    Deleted views can be listed with getTrashViews and restored with restoreTrashView. Deleted tables, charts and pivots all go to the trash and can be restored with restoreTrashView (withDependents: true also works).
   `,
   args: {
     workspaceId: z

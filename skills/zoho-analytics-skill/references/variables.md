@@ -38,10 +38,10 @@ List the custom variables, read one variable's configuration, delete a variable.
 
 **Create:** `getVariables` (name free?) → `createVariable`.
 
-**Edit (read-modify-write):** `getVariables` → `getVariableDetails` → change → `updateVariable` with the **complete** configuration.
+**Edit:** `getVariables` → `updateVariable` with only the fields to change; omitted `userSpecificData`, `defaultData`, name and types are kept from the current variable.
 
 ## Things to know
-- The docs do not say whether `updateVariable` replaces everything or only what you send, so always send the complete configuration.
+- A `userSpecificData` you send replaces the whole per-user list (send `[]` to remove all); an omitted one is kept.
 - The docs do not say what happens to filters, shares or formulas that use a variable you delete: confirm with the user first.
 - Only administrators of the workspace (Account, Organization or Workspace Administrators) can create variables.
 - Every tool takes an optional `orgId` (defaults to the configured organization); it is omitted in the reference files.

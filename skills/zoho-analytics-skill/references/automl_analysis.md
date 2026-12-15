@@ -13,11 +13,11 @@ Sets up a prediction task on a table and trains one model per algorithm listed i
 - `name` (required): Max 60 characters.
 - `description` (optional): Max 1000 characters.
 - `trainingTableId` (required): The table with the training data (from `searchViews`).
-- `targetColumn` (optional): The column to predict. Needed for `REGRESSION` and `CLASSIFICATION` (the docs do not mark it required); not used for `CLUSTERING`.
+- `targetColumn` (required for `REGRESSION` and `CLASSIFICATION`): The column to predict; not used for `CLUSTERING`.
 - `predictionType` (required): `REGRESSION`, `CLASSIFICATION` or `CLUSTERING`.
-- `features` (required, list): 1 to 100 column names of the training table.
+- `features` (required, list): 3 to 100 column names of the training table (the API rejects fewer than 3).
 - `serverOption` (required): `1` = 8GB, `2` = 16GB, `3` = 32GB.
-- `algorithms` (required, object): algorithm name → its parameters. All parameters are optional and the docs give no defaults, so `{}` asks for an algorithm with its own defaults. Pick algorithms that match `predictionType`.
+- `algorithms` (required, object): algorithm name → its parameters. All parameters are optional and the docs give no defaults, so `{}` asks for an algorithm with its own defaults. Keys are case-sensitive and must match `predictionType` (checked before sending).
 
 **Important Notes:**
 - The docs do not say whether training is finished when the call returns. Call `getAutomlAnalysisDetails` and wait until `models[].trainingStatus` is completed before predicting or deploying.
@@ -51,7 +51,7 @@ return await tools.createAutomlAnalysis({
     "features": ["Region", "Product Category", "Sales"],
     "serverOption": 1,
     "algorithms": {
-        "decisiontreeClassification": { "maximumDepth": 4 },
+        "decisionTreeClassification": { "maximumDepth": 4 },
         "randomForestClassification": { "maximumDepth": 5, "numberOfTrees": 100 }
     }
 })
@@ -83,7 +83,7 @@ Reads one analysis with its trained models. This is where model IDs come from.
 - `workspaceId` (required)
 - `analysisId` (required): From `getAutomlAnalyses` or `createAutomlAnalysis`.
 
-**Returns (`data`):** the analysis: `{ id, name, predictionType, trainingTable, trainingTableId, targetColumn, features[], stack, status, models[] }`. Each model: `{ id, name, scoreParamName, score, trainingStatus, lastTrainingTime, algorithm, isDeployed }`. `score` is a string; `scoreParamName` says which metric it is (e.g. "Classification Accuracy").
+**Returns (`data`):** the analysis: `{ id, name, predictionType, trainingTable, trainingTableId, targetColumn, features[], stack, status, models[] }`. Each model: `{ id, name, scoreParamName, score, trainingStatus, lastTrainingTime, algorithm, isDeployed }`. `score` is a string; `scoreParamName` says which metric it is (e.g. "Classification Accuracy"). While a model is still training, `scoreParamName` is `null` and `score` is `"-"`.
 
 ```js
 return await tools.getAutomlAnalysisDetails({

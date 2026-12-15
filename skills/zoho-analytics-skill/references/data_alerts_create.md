@@ -35,7 +35,7 @@ return await tools.getViewMetadataForAlert({
 {
     "viewType": "AnalysisView",
     "viewColumns": [
-        { "viewColumnIndex": "1", "axisDisplayName": "Region", "operation": "GROUP", "dataType": "PLAIN",
+        { "viewColumnIndex": "1", "axisDisplayName": "Region", "operation": "GROUPBY", "dataType": "PLAIN",
           "thresholds": [], "allowedOperators": ["is", "isnot", "isn", "notisn"], "allowedRuleTypes": ["constant"] },
         { "viewColumnIndex": "2", "axisDisplayName": "Sales", "operation": "SUM", "dataType": "NUMBER",
           "thresholds": ["T1", "T2"], "allowedOperators": ["is", "isnot", "gt", "lt", "gte", "lte", "btw", "notbtw", "isn", "notisn"],

@@ -36,7 +36,7 @@ A deployment scores a table with a trained model and writes the predictions to a
 | `monthDay` | 1-31, or `99` for the last day of the month |
 | `hourInterval` | "When applicable"; the docs do not say when |
 
-The docs do not say which fields are needed for which frequency. Creating a deployment does not obviously run it; use `runAutomlDeployment` to run it now.
+The docs do not say which fields are needed for which frequency. Creating a deployment runs it according to the schedule details you provide. To run it synchronously, use `runAutomlDeployment`.
 
 **Returns (`data`):** `{ deploymentId: string, outputTableId: string }`.
 
@@ -118,7 +118,7 @@ Deletes a deployment and so stops its scheduled runs.
 **Arguments:** `workspaceId`, `analysisId`, `deploymentId` (all required; no model id needed).
 
 **Important Notes:**
-- Treat as **permanent**. The docs do not say whether the output table and its data are deleted too; do not assume they survive. Confirm with the user first.
+- Treat as **permanent**. Confirm with the user first. The output table **survives** deleting the deployment; delete it separately with `deleteView` if it is no longer needed.
 
 **Returns (`data`):** `null`.
 
