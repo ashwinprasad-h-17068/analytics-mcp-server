@@ -2,7 +2,7 @@
 
 Every Zoho Analytics operation is an async function in a JavaScript sandbox: `await tools.<toolName>(args)`. Two MCP tools drive it:
 
-1. `get_signature` with `{"tool_names": ["queryData", "createReport"]}` returns the TypeScript signature of each operation: arguments, optionality, descriptions and the **exact type of the returned `data`**. An empty list returns all tool names. Call it before using an operation; there is no need to run an operation just to see what it returns.
+1. `get_signature` with `{"tool_names": ["queryData", "createReport"]}` returns the TypeScript signature of each operation: arguments, optionality, descriptions and the **exact type of the returned `data`**. Call it before using an operation; there is no need to run an operation just to see what it returns.
 2. `execute_code` with `{"code": "..."}` runs the JavaScript.
 
 ## Writing the code
