@@ -15,6 +15,7 @@ import {
   parseCsvRows,
 } from "../../utils/data-util";
 import { enforceLimit } from "../../utils/sqlLimitEnforcer";
+import { resolveOutputDir, resolveReadablePath, safeNameSegment } from "../../utils/file-guard";
 
 const QueryResultDto = z.object({
   columns: z.array(z.string()).describe("Column names, in order"),
@@ -131,18 +132,9 @@ defineTool({
 
           if (errorMessage) throw new Error(errorMessage);
 
-          const allowedFileRoot = process.env.ALLOWED_FILE_ROOT;
-          if (!allowedFileRoot) {
-            throw new Error(
-              "The ALLOWED_FILE_ROOT environment variable is not configured. " +
-                "It is required for the queryData tool to work properly. " +
-                "Please set ALLOWED_FILE_ROOT to a writable directory."
-            );
-          }
-          const jobDir = path.join(allowedFileRoot, "job", jobId);
+          const jobDir = resolveOutputDir("job", safeNameSegment(String(jobId), "job ID"));
           let csvData: string;
           try {
-            fs.mkdirSync(jobDir, { recursive: true });
             const tmpFilePath = path.join(jobDir, `${jobId}.csv`);
             await bulk.exportBulkData(jobId, tmpFilePath);
             csvData = fs.readFileSync(tmpFilePath, "utf8");
@@ -242,33 +234,13 @@ defineTool({
 
       let resolvedFilePath = filePath;
       if (filePath) {
-        const allowedFileRoot = process.env.ALLOWED_FILE_ROOT;
-        if (!allowedFileRoot) {
-          throw new Error(
-            "The ALLOWED_FILE_ROOT environment variable is not configured. " +
-              "It is required for the importData tool to work properly. " +
-              "Please set ALLOWED_FILE_ROOT to the directory from which file imports are permitted."
-          );
+        if (/^https?:/i.test(filePath)) {
+          return fail({
+            message: "File path cannot be a remote URL. Please download the file first and provide the local file path.",
+            path: "filePath",
+          });
         }
-        const normalizedRoot = path.resolve(allowedFileRoot);
-        const tentativePath = path.resolve(filePath);
-        if (
-          tentativePath === normalizedRoot ||
-          tentativePath.startsWith(normalizedRoot + path.sep)
-        ) {
-          resolvedFilePath = tentativePath;
-        } else {
-          resolvedFilePath = path.resolve(normalizedRoot, filePath);
-          if (
-            resolvedFilePath !== normalizedRoot &&
-            !resolvedFilePath.startsWith(normalizedRoot + path.sep)
-          ) {
-            throw new Error(
-              `The provided file path resolves outside the allowed file root directory (${normalizedRoot}). ` +
-                `Please provide a file path that is within the allowed root.`
-            );
-          }
-        }
+        resolvedFilePath = resolveReadablePath(filePath);
       }
 
       return await retryWithFallback(
@@ -280,18 +252,6 @@ defineTool({
           const bulk = analyticsClient.getBulkInstance(org_id || "", workspace);
 
           if (filePath) {
-            if ((filePath as string).startsWith("https")) {
-              return fail({
-                message: "File path cannot be a remote URL. Please download the file first and provide the local file path.",
-                path: "filePath",
-              });
-            }
-            if (!fs.existsSync(filePath)) {
-              return fail({
-                message: `File ${filePath} does not exist. Please provide a valid local file path.`,
-                path: "filePath",
-              });
-            }
             if (!type || (type !== "csv" && type !== "json")) {
               return fail({ message: "File type must be specified as 'csv' or 'json'.", path: "fileType" });
             }
@@ -355,21 +315,11 @@ defineTool({
         workspaceId,
         "WORKSPACE",
         async (org_id, workspace, view) => {
-          const allowedFileRoot = process.env.ALLOWED_FILE_ROOT;
-          if (!allowedFileRoot) {
-            throw new Error(
-              "The ALLOWED_FILE_ROOT environment variable is not configured. " +
-                "It is required for the exportData tool to work properly. " +
-                "Please set ALLOWED_FILE_ROOT to a writable directory."
-            );
-          }
-
           const analyticsClient = getAnalyticsClient();
           const bulk = analyticsClient.getBulkInstance(org_id, workspace);
 
-          const exportDir = path.join(allowedFileRoot, "exports");
-          fs.mkdirSync(exportDir, { recursive: true });
-          const filePath = path.join(exportDir, `export_${view}_${Date.now()}.csv`);
+          const fileName = `export_${safeNameSegment(view as string, "viewId")}_${Date.now()}.csv`;
+          const filePath = path.join(resolveOutputDir("exports"), fileName);
 
           try {
             await bulk.exportData(view, "csv", filePath);

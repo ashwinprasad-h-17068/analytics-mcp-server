@@ -1,6 +1,7 @@
 import { z } from "zod";
 import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import { ToolResponse, fail, failFromError } from "./response";
+import { authorizeToolCall } from "./auth/auth-manager";
 
 export interface ToolContext {
   server: McpServer;
@@ -130,11 +131,11 @@ export function registerMasterTool(server: McpServer): void {
             tool_args: z.record(z.string(), z.unknown()).describe("Arguments for the tool"),
         }
     },
-    async ({ tool_name, tool_args }) => {
-      const response = await toolRegistry.execute(
-        tool_name,
-        tool_args as Record<string, unknown>
-      );
+    async ({ tool_name, tool_args }, extra) => {
+      const authError = await authorizeToolCall(extra);
+      const response = authError
+        ? fail(authError)
+        : await toolRegistry.execute(tool_name, tool_args as Record<string, unknown>);
       return {
         content: [{ type: "text", text: JSON.stringify(response) }],
         isError: response.status === "error",

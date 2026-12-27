@@ -25,7 +25,6 @@
       "env": {
         "ANALYTICS_CLIENT_ID": "${user_config.ANALYTICS_CLIENT_ID}",
         "ANALYTICS_CLIENT_SECRET": "${user_config.ANALYTICS_CLIENT_SECRET}",
-        "ANALYTICS_REFRESH_TOKEN": "${user_config.ANALYTICS_REFRESH_TOKEN}",
         "ANALYTICS_ORG_ID": "${user_config.ANALYTICS_ORG_ID}",
         "ACCOUNTS_SERVER_URL": "${user_config.ACCOUNTS_SERVER_URL}",
         "ANALYTICS_SERVER_URL": "${user_config.ANALYTICS_SERVER_URL}",
@@ -50,21 +49,14 @@
     "ANALYTICS_CLIENT_ID": {
       "type": "string",
       "title": "Client ID",
-      "description": "Client ID of the self-client that was registered in Zoho API Console.\nThe API Console can be accessed at https://api-console.zoho.com/.\nPlease use the scope 'ZohoAnalytics.fullaccess.all'",
+      "description": "Client ID of a 'Mobile-based Application' registered in the Zoho API Console (https://api-console.zoho.com/) with the redirect URI http://127.0.0.1:47811/callback.\nYou will be asked to sign in from your browser on first use.",
       "required": true,
       "sensitive": false
     },
     "ANALYTICS_CLIENT_SECRET": {
       "type": "string",
       "title": "Client Secret",
-      "description": "Client secret of the self-client that was registered in the Zoho API Console",
-      "required": true,
-      "sensitive": true
-    },
-    "ANALYTICS_REFRESH_TOKEN": {
-      "type": "string",
-      "title": "Refresh Token",
-      "description": "Refresh Token generated for the self-client",
+      "description": "Client secret of the same application",
       "required": true,
       "sensitive": true
     },
@@ -92,7 +84,7 @@
     "ALLOWED_FILE_ROOT": {
       "type": "string",
       "title": "Allowed File Root Directory",
-      "description": "The absolute path to the directory that the MCP server is allowed to access when handling file operations (import/export). This is a security measure to prevent unauthorized file system access. The server will only be able to read/write files within this directory and its subdirectories.",
+      "description": "The absolute path to the directory that the MCP server is allowed to access when handling file operations (import/export). This is a security measure to prevent unauthorized file system access. The server will only be able to read/write files within this directory and its subdirectories. Your Zoho sign-in is also saved here, encrypted, in the .zoho-analytics-mcp folder.",
       "required": true,
       "sensitive": false
     },

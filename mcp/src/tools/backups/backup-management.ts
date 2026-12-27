@@ -4,6 +4,7 @@ import fs from "fs";
 import { defineTool } from "../../tool-registry";
 import { getAnalyticsClient, config } from "../../utils/apiUtil";
 import { retryWithFallback } from "../../utils/common";
+import { resolveOutputDir, safeNameSegment } from "../../utils/file-guard";
 import { ok, failFromError } from "../../response";
 import { orgIdArg, BACKUP_MODES, BackupSummaryDto, BackupJobDto } from "./backup-schemas";
 
@@ -178,14 +179,6 @@ defineTool({
   returns: z.object({ filePath: z.string().describe("Absolute path of the downloaded backup file on the server") }),
   handler: async ({ workspaceId, backupId, orgId }) => {
     try {
-      const allowedFileRoot = process.env.ALLOWED_FILE_ROOT;
-      if (!allowedFileRoot) {
-        throw new Error(
-          "The ALLOWED_FILE_ROOT environment variable is not configured. " +
-            "It is required for the downloadWorkspaceBackup tool to work properly. " +
-            "Please set ALLOWED_FILE_ROOT to a writable directory."
-        );
-      }
       if (!orgId) orgId = config.ORGID || "";
       return await retryWithFallback(
         [orgId],
@@ -194,9 +187,10 @@ defineTool({
         async (org_id, workspace) => {
           const ac = getAnalyticsClient();
           const workspaceInst = ac.getWorkspaceInstance(org_id, workspace);
-          const dir = path.join(allowedFileRoot, "backups");
-          fs.mkdirSync(dir, { recursive: true });
-          const filePath = path.join(dir, `backup_${workspace}_${backupId}_${Date.now()}.wsbkp`);
+          const fileName =
+            `backup_${safeNameSegment(workspace as string, "workspaceId")}_` +
+            `${safeNameSegment(backupId, "backupId")}_${Date.now()}.wsbkp`;
+          const filePath = path.join(resolveOutputDir("backups"), fileName);
           try {
             await workspaceInst.downloadBackup(backupId, filePath);
           } catch (err) {

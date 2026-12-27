@@ -1,5 +1,6 @@
 import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import { z } from "zod";
+import { authorizeToolCall } from "../auth/auth-manager";
 import { toolRegistry } from "../tool-registry";
 import { runInSandbox, ToolCallError } from "./sandbox";
 import { getSandboxOptions } from "./config";
@@ -43,14 +44,34 @@ export function registerCodeModeTools(server: McpServer): void {
       },
     },
     async ({ tool_names }) => {
+
+      console.error("[get_signature] Invoked", {
+        tool_names,
+        tool_count: tool_names.length,
+      });
+
       if (tool_names.length === 0) {
+        console.error("[get_signature] No tool names provided");
         return asText("No Tool names are provided. Please load the zoho-analytics-skill to explore the available tools and learn how to use them.");
       }
       const { signatures, unknown } = getSignatures(tool_names);
+
+      console.error("[get_signature] Signature lookup completed", {
+        signatures_found: signatures !== "",
+        unknown_tools: unknown,
+      });
+
       let text = signatures ? `${ENVELOPE_DECLARATION}\n\n${signatures}` : "";
       if (unknown.length > 0) {
-        text += `${text ? "\n\n" : ""}// Unknown tools: ${unknown.join(", ")}. Available tools: ${toolRegistry.names().join(", ")}`;
+        console.error("[get_signature] Unknown tools detected", {
+          unknown_tools: unknown,
+        });
+        text += `${text ? "\n\n" : ""}// Unknown tools: ${unknown.join(", ")}. Please load the zoho-analytics-skill to explore the available tools and learn how to use them.`;
       }
+      console.error("[get_signature] Returning result", {
+        isError: signatures === "",
+        response_length: text.length,
+      });
       return { ...asText(text), isError: signatures === "" };
     },
   );
@@ -74,10 +95,57 @@ export function registerCodeModeTools(server: McpServer): void {
         code: z.string().describe("JavaScript body of an async function"),
       },
     },
-    async ({ code }) => {
-      const toolNames = toolRegistry.names();
-      const out = await runInSandbox(code, toolNames, bridge, getSandboxOptions());
-      return { ...asText(out), isError: out.error !== undefined };
+    async ({ code }, extra) => {
+      console.error("[execute_code] Invoked", {
+        code_length: code.length,
+      });
+
+      // Signing in happens before the sandbox starts, so it does not count against the sandbox time limit.
+      const authError = await authorizeToolCall(extra);
+      if (authError) {
+        return { ...asText({ error: authError, logs: [] }), isError: true };
+      }
+
+      try {
+        const toolNames = toolRegistry.names();
+
+        console.error("[execute_code] Available tools loaded", {
+          tool_count: toolNames.length,
+          tool_names: toolNames,
+        });
+
+        console.error("[execute_code] Starting sandbox execution");
+
+        const out = await runInSandbox(
+          code,
+          toolNames,
+          bridge,
+          getSandboxOptions(),
+        );
+
+        console.error("[execute_code] Sandbox execution completed", {
+          has_error: out.error !== undefined,
+          output_length: JSON.stringify(out).length,
+        });
+
+        if (out.error !== undefined) {
+          console.error("[execute_code] Sandbox returned an error", {
+            error: out.error,
+          });
+        }
+
+        return { ...asText(out), isError: out.error !== undefined };
+      } 
+      catch (error) {
+
+        console.error("[execute_code] Sandbox execution failed", {
+          error,
+          message: error instanceof Error ? error.message : String(error),
+          stack: error instanceof Error ? error.stack : undefined,
+        });
+
+        throw error;
+      }
     },
   );
 }
