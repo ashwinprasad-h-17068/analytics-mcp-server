@@ -33,7 +33,7 @@
   To add a release, copy the block below and paste it directly under the "Releases" heading (newest first).
 
   <article class="release">
-    <div class="release-head"><h3>v1.2.3</h3><span class="release-date">Month D, YYYY</span></div>
+    <div class="release-head"><h3 id="short-slug">What this release is about</h3><time class="release-date" datetime="YYYY-MM-DD">Released Month D, YYYY</time></div>
     <h4>New</h4>
     <ul><li>…</li></ul>
     <h4>Improved</h4>
@@ -43,7 +43,156 @@
   </article>
 -->
 <article class="release">
-  <div class="release-head"><h3>December 15, 2026</h3></div>
+  <div class="release-head"><h3 id="code-mode">Code mode: call tools from JavaScript</h3><time class="release-date" datetime="2026-12-28">Released December 28, 2026</time></div>
+  <p>The plugin now supports <a href="https://developers.cloudflare.com/agents/tools/codemode/" target="_blank" rel="noopener">code mode</a>. Instead of calling tools one at a time, the agent writes JavaScript in which every Zoho Analytics tool is a normal async function. Intermediate responses stay inside the code, and only what the code returns reaches the model. This saves tokens and lets the agent loop, filter and combine results to get just the information it needs.</p>
+
+  <h4>Two MCP tools</h4>
+  <p>The MCP server now exposes only these two. All analytics tools run through <code>execute_code</code>.</p>
+  <div class="table-wrap"><table>
+    <tr><th>MCP tool</th><th>Input</th><th>What it does</th></tr>
+    <tr><td><code>get_signature</code></td><td><code>tool_names</code></td><td>Returns TypeScript signatures for the named tools: arguments, descriptions and the type of the data each one returns.</td></tr>
+    <tr><td><code>execute_code</code></td><td><code>code</code></td><td>Runs JavaScript in a sandbox where each tool is available as <code>await tools.&lt;toolName&gt;(args)</code>.</td></tr>
+  </table></div>
+
+  <h4>What changed</h4>
+  <div class="compare">
+    <div>
+      <strong>One call per step</strong>
+      <ol>
+        <li>Model calls a tool</li>
+        <li>The full response enters its context</li>
+        <li>Model reads it and calls the next tool</li>
+        <li>Repeat for every step and every item</li>
+      </ol>
+    </div>
+    <div class="after">
+      <strong>Code mode</strong>
+      <ol>
+        <li>Model looks up the signatures it needs</li>
+        <li>Model writes one program</li>
+        <li>Tools run and pass data to each other in the sandbox</li>
+        <li>Only the returned result enters its context</li>
+      </ol>
+    </div>
+  </div>
+
+  <h4>How it works</h4>
+  <ol class="flow" aria-label="Code mode sequence">
+    <li><span class="who">Agent</span>Finds the tools it needs using the skill</li>
+    <li><span class="who">Agent</span>Calls <code>get_signature</code> for those tools</li>
+    <li><span class="who">Agent</span>Writes JavaScript and sends it to <code>execute_code</code></li>
+    <li><span class="who">Sandbox</span>Runs the code; each <code>tools.*</code> call is passed to the plugin server</li>
+    <li><span class="who">Plugin server</span>Checks the arguments, calls Zoho Analytics and returns the response to the code</li>
+    <li><span class="who">Agent</span>Receives only the returned value and any logs</li>
+  </ol>
+
+  <h4>Example</h4>
+  <p>Prompt: <em>“How many rows are in the Sales and Customers tables?”</em> First, the agent looks up the tool:</p>
+  <div class="code"><span class="lang">get_signature</span><pre><code>{ "tool_names": ["queryData"] }</code></pre></div>
+  <p>Then it queries both tables in a single <code>execute_code</code> call:</p>
+  <div class="code"><span class="lang">execute_code · javascript</span><pre><code>const workspaceId = "&lt;workspace-id&gt;";
+
+return await Promise.all(["Sales", "Customers"].map(async (table) =&gt; {
+  try {
+    const { data } = await tools.queryData({
+      workspaceId,
+      sqlQuery: `SELECT COUNT(*) AS c FROM "${table}"`,
+    });
+    return { table, rows: Number(data.rows[0][0]) };
+  } catch (e) {
+    return { table, error: e.message };
+  }
+}));</code></pre></div>
+  <p>The model receives just the summary (values are illustrative):</p>
+  <div class="code"><span class="lang">result</span><pre><code>{
+  "result": [
+    { "table": "Sales", "rows": 12840 },
+    { "table": "Customers", "rows": 932 }
+  ],
+  "logs": []
+}</code></pre></div>
+
+  <h4>Writing and running code</h4>
+  <ul>
+    <li>Every tool resolves with <code>{ status, messages, errors, data }</code>. The result is in <code>data</code>.</li>
+    <li>A failed tool call throws an error, so code can use <code>try</code>/<code>catch</code> to handle it and continue.</li>
+    <li>The code has no network, file system, timers or <code>require</code>. It can only call the Zoho Analytics tools and write logs with <code>console.log</code>.</li>
+    <li>A timeout or limit does not cancel a request already sent to Zoho Analytics. Check the state before retrying a write.</li>
+  </ul>
+
+  <h4>Limits</h4>
+  <p>Each <code>execute_code</code> run is limited. The defaults can be changed with environment variables.</p>
+  <div class="table-wrap"><table>
+    <tr><th>Limit</th><th>Default</th><th>Variable</th></tr>
+    <tr><td>Total run time</td><td>60 seconds</td><td><code>CODEMODE_TIMEOUT_MS</code></td></tr>
+    <tr><td>Code execution time, excluding tool waits</td><td>5 seconds</td><td><code>CODEMODE_CPU_MS</code></td></tr>
+    <tr><td>Memory</td><td>64 MB</td><td><code>CODEMODE_MEMORY_MB</code></td></tr>
+    <tr><td>Tool calls</td><td>50</td><td><code>CODEMODE_MAX_TOOL_CALLS</code></td></tr>
+    <tr><td>Output size</td><td>100,000 characters</td><td><code>CODEMODE_MAX_OUTPUT_CHARS</code></td></tr>
+  </table></div>
+</article>
+<article class="release">
+  <div class="release-head"><h3 id="browser-oauth">Browser-based OAuth sign-in</h3><time class="release-date" datetime="2026-12-28">Released December 28, 2026</time></div>
+  <p>You no longer need to create a Self Client or generate a refresh token by hand. Supply a client ID and secret, and approve access in your browser the first time the agent uses a tool.</p>
+
+  <div class="callout warn">
+    <p><strong class="t">Breaking change: action needed when you upgrade</strong><code>ANALYTICS_REFRESH_TOKEN</code> has been removed and <code>ALLOWED_FILE_ROOT</code> is now required.</p>
+  </div>
+
+  <h4>How to upgrade</h4>
+  <ol>
+    <li>In the <a href="https://api-console.zoho.com/" target="_blank" rel="noopener">Zoho API Console</a>, register a <strong>Mobile-based Application</strong>.</li>
+    <li>Set its redirect URI to <code>http://127.0.0.1:47811/callback</code>.</li>
+    <li>Enter the new client ID and client secret in the plugin configuration, and make sure the allowed file root directory is set.</li>
+    <li>Run any Zoho Analytics request and approve access on the Zoho page that opens.</li>
+  </ol>
+
+  <h4>What changed</h4>
+  <div class="compare">
+    <div>
+      <strong>Before</strong>
+      <ol>
+        <li>Create a Self Client</li>
+        <li>Generate a grant code</li>
+        <li>Exchange it for a refresh token</li>
+        <li>Paste the client ID, secret and token into the configuration</li>
+      </ol>
+    </div>
+    <div class="after">
+      <strong>Now</strong>
+      <ol>
+        <li>Register a Mobile-based Application</li>
+        <li>Enter the client ID and secret</li>
+        <li>Approve access in your browser</li>
+      </ol>
+    </div>
+  </div>
+
+  <h4>How sign-in works</h4>
+  <ol class="flow" aria-label="Sign-in sequence">
+    <li><span class="who">Agent</span>Makes its first tool call</li>
+    <li><span class="who">Plugin server</span>Starts a local listener and opens Zoho’s consent page</li>
+    <li class="you"><span class="who">You</span>Approve access in the browser</li>
+    <li><span class="who">Zoho</span>Redirects to the listener with an authorization code</li>
+    <li><span class="who">Plugin server</span>Exchanges the code for tokens and stores the refresh token, encrypted</li>
+    <li><span class="who">Agent</span>Gets the result of the tool call</li>
+  </ol>
+  <ul>
+    <li>Sign-in uses the OAuth authorization code flow with PKCE. The redirect is received on your own computer (loopback address).</li>
+    <li>If approval takes more than 55 seconds, or no browser can be opened, the tool call returns the sign-in link. Open it on the computer running the plugin, approve access, then ask the agent to try again.</li>
+    <li>The listener and all its connections are closed after success, failure or 10 minutes.</li>
+    <li>The refresh token is stored under <code>ALLOWED_FILE_ROOT</code>, so you sign in once rather than in every session.</li>
+  </ul>
+
+  <h4>Security</h4>
+  <ul>
+    <li>File tools can no longer read or write the stored sign-in.</li>
+    <li>Closed a symlink escape in <code>importData</code>: a link inside the allowed folder could point to a file outside it.</li>
+    <li>IDs used to build export and backup file paths are now validated.</li>
+  </ul>
+</article>
+<article class="release">
+  <div class="release-head"><h3 id="more-tools">71 new tools: tags, AutoML, backups and more</h3><time class="release-date" datetime="2026-12-15">Released December 15, 2026</time></div>
   <p>Added 71 MCP tools and skill references for tags, AutoML, backups, linked workspaces, alerts and more.</p>
   <h4>New tools</h4>
   <ul>

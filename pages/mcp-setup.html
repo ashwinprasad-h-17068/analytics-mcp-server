@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Setup · Zoho MCP</title>
-<meta name="description" content="Setup guide for the remote Zoho MCP server for Zoho Analytics. This page is currently being built.">
+<meta name="description" content="Set up the remote Zoho MCP server for Zoho Analytics and install the recommended agent skill in Claude, Cursor or Codex.">
 <link rel="icon" type="image/png" href="icons/zoho-analytics-icon.png">
 <link rel="stylesheet" href="assets/style.css">
 </head>
@@ -26,12 +26,65 @@
 
 <span class="eyebrow">Remote · Zoho MCP</span>
 <h1>Setup</h1>
-<p class="lead">How to create your Zoho MCP server and connect it to your AI host.</p>
+<p class="lead">Create your Zoho MCP server, connect it to your AI agent, and add the Zoho Analytics skill.</p>
 
-<div class="callout warn"><p><strong class="t">This page is currently being built</strong>For now, follow the setup guide at <a href="https://www.zoho.com/analytics/api/v2/zoho-analytics-mcp-server/remote-mcp.html" target="_blank" rel="noopener">zoho.com/analytics/api/v2/zoho-analytics-mcp-server/remote-mcp.html</a>.</p></div>
+<h2 id="server" data-toc="Set up the server">Set up the MCP server</h2>
+<p>Follow the installation guide on zoho.com to create your Zoho MCP server for Zoho Analytics and connect it to your AI agent.</p>
+<p><a class="btn primary" href="https://www.zoho.com/analytics/api/v2/zoho-analytics-mcp-server/remote-mcp.html" target="_blank" rel="noopener">Open the installation guide</a></p>
 
-<p><a class="btn" href="https://www.zoho.com/analytics/api/v2/zoho-analytics-mcp-server/remote-mcp.html" target="_blank" rel="noopener">Open the setup guide</a></p>
-<p>Once you are connected, see the <a href="mcp-servers.html">overview</a> for capabilities and troubleshooting, and the <a href="mcp-tools.html">tools reference</a> for the available tools.</p>
+<h2 id="skills" data-toc="Agent skills">Zoho Analytics Remote (Zoho MCP) skills <span class="badge rec">Recommended</span></h2>
+<p>The remote Zoho Analytics MCP server works on its own, but we highly recommend installing this agent skill too. It guides your agent on how to use the server: which tool fits a task, how to call it and which arguments to pass. The agent loads only the reference files a task needs.</p>
+<p><a class="btn primary" href="https://github.com/ashwinprasad-h-17068/analytics-mcp-server/releases/download/Test/zoho-mcp-analytics-skill.zip">Download zoho-mcp-analytics-skill.zip</a></p>
+<p>The zip contains one folder, <code>zoho-analytics-skill</code>, with a <code>SKILL.md</code> file and a <code>references</code> folder. Keep that folder name when you install it.</p>
+
+<div class="callout warn"><p><strong class="t">Also using the local Agent Plugin?</strong>Its skill has the same name, <code>zoho-analytics-skill</code>, but is written for the local server. Don’t install both in the same place, as one can replace or be mistaken for the other.</p></div>
+
+<h3 id="install-skill" data-toc="Install the skill">Install the skill</h3>
+<div class="tabs">
+  <div class="tab-list" role="tablist">
+    <button type="button" role="tab">Claude</button>
+    <button type="button" role="tab">Cursor</button>
+    <button type="button" role="tab">Codex</button>
+  </div>
+
+  <div class="tab-panel" role="tabpanel">
+    <p><strong>Claude Desktop and claude.ai</strong></p>
+    <ol class="steps">
+      <li><strong>Turn on code execution</strong>Skills need it. Go to <em>Settings → Capabilities</em> and enable <em>Code execution and file creation</em> (called <em>Create and edit files</em> in the newer layout). On Team and Enterprise plans, an owner manages this under <em>Organization settings → Plugins &amp; skills → Policy</em>.</li>
+      <li><strong>Upload the zip</strong>Click <em>Plugins</em> in the sidebar (or open <a href="https://claude.ai/plugins" target="_blank" rel="noopener">claude.ai/plugins</a>), click <em>Add → Upload plugin</em> and choose the zip. Don’t unzip it first. If your sidebar still shows <em>Customize</em>, go to <em>Customize → Skills → + → Create skill → Upload a skill</em>.</li>
+      <li><strong>Check that it is on</strong>Make sure the skill is enabled in your skills list, then start a new chat.</li>
+    </ol>
+    <p><strong>Claude Code:</strong> unzip into <code>~/.claude/skills/</code> (all your projects) or <code>.claude/skills/</code> (one project). Run <code>/skills</code> to confirm it is listed.</p>
+    <p><a href="https://support.claude.com/en/articles/12512180-use-skills-in-claude" target="_blank" rel="noopener">Claude: Use skills</a> · <a href="https://code.claude.com/docs/en/skills" target="_blank" rel="noopener">Claude Code: Skills</a></p>
+  </div>
+
+  <div class="tab-panel" role="tabpanel">
+    <ol class="steps">
+      <li><strong>Unzip into a skills folder</strong>For all your projects, use <code>~/.cursor/skills/</code> or <code>~/.agents/skills/</code>. For one project, use <code>.cursor/skills/</code> or <code>.agents/skills/</code> in the repository. You should end up with <code>…/skills/zoho-analytics-skill/SKILL.md</code>.</li>
+      <li><strong>Use it</strong>Cursor discovers the skill when it starts and applies it when relevant. To call it yourself, type <code>/</code> in Agent chat and select <code>zoho-analytics-skill</code>.</li>
+    </ol>
+    <p>Cursor also reads skills from <code>~/.claude/skills/</code> and <code>~/.codex/skills/</code>, so you may not need a second copy. Personal skills stay on your machine; to use this one with Cloud Agents, put it in <code>~/.cursor/skills/</code> and sync it.</p>
+    <p><a href="https://cursor.com/docs/skills" target="_blank" rel="noopener">Cursor: Agent skills</a></p>
+  </div>
+
+  <div class="tab-panel" role="tabpanel">
+    <ol class="steps">
+      <li><strong>Unzip into a skills folder</strong>For all your projects, use <code>~/.agents/skills/</code>. For one repository, use <code>.agents/skills/</code> at its root. You should end up with <code>…/skills/zoho-analytics-skill/SKILL.md</code>.</li>
+      <li><strong>Restart if needed</strong>Codex usually detects new skills automatically. If the skill does not appear, restart Codex.</li>
+      <li><strong>Use it</strong>Codex picks the skill when your task matches. To call it yourself in the CLI or IDE extension, run <code>/skills</code> or type <code>$</code> and select <code>zoho-analytics-skill</code>.</li>
+    </ol>
+    <p><a href="https://learn.chatgpt.com/docs/build-skills" target="_blank" rel="noopener">Codex: Build skills</a></p>
+  </div>
+</div>
+<p>On Windows, <code>~</code> means your user folder, <code>%USERPROFILE%</code>.</p>
+
+<h3 id="verify-skill" data-toc="Verify it works">Verify it works</h3>
+<p>Ask your agent:</p>
+<div class="prompt">“Use the Zoho Analytics skill to list my workspaces.”</div>
+<p>You should get a list of workspaces from your organization.</p>
+
+<h2 id="next" data-toc="Next steps">Next steps</h2>
+<p>See the <a href="mcp-servers.html">overview</a> for capabilities and troubleshooting, and the <a href="mcp-tools.html">tools reference</a> for the available tools.</p>
 
 <div class="page-nav" id="page-nav"></div>
 </main>

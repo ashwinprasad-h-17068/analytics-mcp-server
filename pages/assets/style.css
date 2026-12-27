@@ -135,11 +135,26 @@ a.card:hover { text-decoration: none; box-shadow: var(--shadow); transform: tran
 
 /* ---------- Release notes ---------- */
 .release { border: 1px solid var(--border); border-radius: var(--radius); padding: 22px 24px; margin: 20px 0; background: var(--bg); }
-.release-head { display: flex; align-items: baseline; gap: 12px; flex-wrap: wrap; margin-bottom: 4px; }
+.release-head { display: flex; align-items: baseline; justify-content: space-between; gap: 4px 16px; flex-wrap: wrap; margin-bottom: 4px; }
 .release-head h3 { margin: 0; font-size: 1.2rem; }
 .release-date { color: var(--text-muted); font-size: .88rem; }
 .release h4 { margin: 18px 0 6px; font-size: .78rem; text-transform: uppercase; letter-spacing: .06em; color: var(--text-muted); }
 .release ul { margin: 0; }
+
+/* Before / after comparison and numbered sequence diagram */
+.compare { display: grid; gap: 12px; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); margin: 8px 0; }
+.compare > div { border: 1px solid var(--border); border-radius: 8px; padding: 12px 16px; background: var(--bg-soft); font-size: .92rem; }
+.compare > .after { border-color: var(--accent); background: var(--accent-soft); }
+.release .flow { list-style: none; counter-reset: flow; padding: 0; margin: 8px 0 16px; display: grid; gap: 22px 26px; grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.flow li { counter-increment: flow; position: relative; margin: 0; padding: 12px 14px; border: 1px solid var(--border); border-radius: 8px; background: var(--bg-soft); font-size: .88rem; line-height: 1.5; }
+.flow li.you { border-color: var(--brand); }
+.flow .who { display: block; font-size: .72rem; font-weight: 700; text-transform: uppercase; letter-spacing: .06em; color: var(--text-muted); margin-bottom: 2px; }
+.flow .who::before { content: counter(flow) ". "; }
+.flow li:not(:nth-child(3n))::after { content: "→"; position: absolute; right: -20px; top: 50%; transform: translateY(-50%); color: var(--text-muted); }
+@media (max-width: 700px) {
+  .release .flow { grid-template-columns: 1fr; }
+  .flow li:not(:last-child)::after { content: "↓"; position: absolute; color: var(--text-muted); right: auto; left: 50%; top: auto; bottom: -23px; transform: none; }
+}
 .empty-state { border: 1px dashed var(--border); border-radius: var(--radius); padding: 28px; margin: 20px 0; background: var(--bg-soft); text-align: center; color: var(--text-muted); }
 .empty-state strong { display: block; color: var(--text); margin-bottom: 4px; }
 
